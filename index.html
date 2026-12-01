@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campus Critters</title>
+<meta name="description" content="Game khám phá khuôn viên trường cùng các bạn thú: nhiệm vụ, câu đố, mã QR, huy hiệu. 캠퍼스 탐험 게임 · Campus exploration game.">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:title" content="Campus Critters">
+<meta property="og:description" content="Khám phá khuôn viên cùng các bạn thú · 마스코트와 캠퍼스 탐험">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M18 40L22 8L44 24ZM82 40L78 8L56 24Z' fill='%23ffb468' stroke='%234a3328' stroke-width='5' stroke-linejoin='round'/%3E%3Cellipse cx='50' cy='58' rx='38' ry='33' fill='%23ffb468' stroke='%234a3328' stroke-width='5'/%3E%3Ccircle cx='36' cy='56' r='5' fill='%232a1f1f'/%3E%3Ccircle cx='64' cy='56' r='5' fill='%232a1f1f'/%3E%3Cpath d='M44 68Q50 74 50 67Q50 74 56 68' stroke='%234a3328' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+/* Layout: top bar with stats, then a map card (mission bar / illustrated campus / resident bar) beside a tabbed side panel. */
+:root{
+  --bg:#fff7ec; --panel:#ffffff; --panel2:#fff0da; --ink:#3b2a24; --muted:#7d6256; --line:#f1dcc4;
+  --accent:#d6402c; --accent-ink:#ffffff; --teal:#1f9d8c; --sun:#ffc531; --sky:#6ec1f0;
+  --out:#e6f1e4; --grass:#bde59b; --grass2:#a8d887; --tree:#6fc06b; --tree2:#4fa65b;
+  --road:#fff9ec; --roadedge:#e2cca4; --water:#8fd3f4; --house:#e7dac8; --shadow:rgba(80,50,30,.2);
+  --display:'Baloo 2','Nunito',system-ui,sans-serif;
+  --body:'Nunito','Noto Sans KR',system-ui,sans-serif;
+  --kr:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1d1a2b; --panel:#2a2640; --panel2:#352f52; --ink:#fdf2e6; --muted:#bdb0cc; --line:#443d66;
+    --accent:#ff8070; --accent-ink:#2a1410; --teal:#47cdb9; --out:#1b2434; --grass:#2f5d4b; --grass2:#2a5443;
+    --tree:#2e7a58; --tree2:#256a4b; --road:#6a6288; --roadedge:#4a4268; --water:#3f78a8; --house:#34304d; --shadow:rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1d1a2b; --panel:#2a2640; --panel2:#352f52; --ink:#fdf2e6; --muted:#bdb0cc; --line:#443d66;
+  --accent:#ff8070; --accent-ink:#2a1410; --teal:#47cdb9; --out:#1b2434; --grass:#2f5d4b; --grass2:#2a5443;
+  --tree:#2e7a58; --tree2:#256a4b; --road:#6a6288; --roadedge:#4a4268; --water:#3f78a8; --house:#34304d; --shadow:rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-block:12px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:27px;line-height:1;letter-spacing:-.01em}
+.brand small{display:block;font:700 12px var(--body);color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.brand .face{width:46px;height:46px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center;overflow:hidden;cursor:pointer;padding:0}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:6px 12px;display:flex;flex-direction:column;min-width:92px;gap:1px}
+.stat b{font-family:var(--display);font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lvbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}
+.lvbar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .4s}
+.btn{font:800 14px var(--body);border:0;border-radius:999px;padding:8px 16px;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:default}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.mapcard{background:var(--panel);border:2px solid var(--line);border-radius:24px;overflow:hidden;min-width:0}
+.mbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--panel2);min-height:62px}
+.mbar .mt{flex:1;min-width:200px}
+.mbar .mt b{font-family:var(--display);font-size:17px;line-height:1.15;display:block}
+.mbar .mt span{font-size:13px;color:var(--muted);display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px 1px 3px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:12px}
+.chip em{font-style:normal;background:var(--line);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px}
+.chip.ok{border-color:var(--teal)} .chip.ok em{background:var(--teal);color:#fff}
+#map{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bld{cursor:pointer;outline:none}
+.bld:focus-visible .body{stroke:var(--teal);stroke-width:3}
+.bld .peek{display:none}
+.bld.visited .peek{display:block;animation:wave 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bld .shadow{fill:var(--shadow)}
+.jn{cursor:pointer}
+.ring{fill:none;stroke:var(--accent);stroke-width:2.6;transform-box:fill-box;transform-origin:center;animation:pulse 1.3s ease-out infinite}
+.ring.ping{stroke:var(--teal)}
+.flag{animation:bounce .9s ease-in-out infinite}
+.route{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7;animation:dash 1s linear infinite;opacity:.9}
+.route.hov{stroke:var(--teal)}
+.coin .spin{transform-box:fill-box;transform-origin:center;animation:spin 1.6s ease-in-out infinite}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.idle .hop{animation:bob 2.2s ease-in-out infinite}
+.walking .hop{animation:hop .36s ease-in-out infinite}
+.hop,.peek,.npcface .critter{transform-box:fill-box}
+#me{pointer-events:none}
+.npcbar{display:flex;gap:12px;align-items:center;padding:8px 14px 10px;min-height:68px;border-top:2px dashed var(--line)}
+.npcface{width:50px;height:50px;flex:none;border-radius:50%;background:var(--panel2);border:2px solid var(--line);overflow:hidden}
+.npcface svg{width:100%;height:100%;display:block}
+.bubble{background:var(--panel2);border-radius:16px;padding:8px 12px;font-size:14px;flex:1;min-width:0;position:relative}
+.bubble b{font-family:var(--display);font-size:15px}
+.kr{font-family:var(--kr);font-weight:700}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;max-height:calc(100vh - 100px);overflow:hidden}
+.tabs{gap:4px;background:var(--panel2);padding:4px}
+.tab{border:0;background:transparent;border-radius:999px;padding:7px 2px;font:800 12.5px var(--body);cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.pane{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding:2px}
+.mcard{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:18px;background:var(--panel);border:2px solid var(--line)}
+.mcard.active{border-color:var(--accent);background:var(--panel2)}
+.mico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#3b2a24}
+.mcard h3{margin:0;font:800 15px/1.2 var(--display)}
+.mcard p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.rew{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:12px;color:var(--teal)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.search{width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 14px var(--body)}
+.leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.leg li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;cursor:pointer}
+.leg li:hover{background:var(--panel2)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 13px var(--body);font-variant-numeric:tabular-nums}
+.leg b{display:block;font-size:14px;line-height:1.2}
+.leg .kr{font-size:12px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.stampc{border:2px dashed var(--line);border-radius:16px;padding:6px 4px;text-align:center;font-size:11px;font-weight:800;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+.stampc svg{width:46px;height:46px}
+.stampc.got{border-style:solid;border-color:var(--teal);color:var(--ink);background:var(--panel2)}
+.stampc:not(.got) svg{filter:grayscale(1) brightness(.55) contrast(.8);opacity:.5}
+.stampc .n{font-family:var(--display);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(40,25,20,.5);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.dlg{background:var(--panel);border-radius:26px;max-width:500px;width:100%;padding:20px;box-shadow:0 12px 0 rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;animation:pop .25s ease-out}
+.dlg h2{margin:0;font:800 24px/1.1 var(--display)}
+.dlg p{margin:0}
+.npcrow{display:flex;gap:12px;align-items:center}
+.npcrow .npcface{width:64px;height:64px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:10px 12px;font:800 14px var(--body);cursor:pointer;text-align:left;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--teal)}
+.opt.good{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.bad{opacity:.45;text-decoration:line-through}
+.fb{min-height:22px;font-weight:700;font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{border:3px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:800 13px var(--body)}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--panel2)}
+.pick svg{width:64px;height:64px}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px}
+.field input{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:9px 12px;font:700 15px var(--body)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.big{width:100%;padding:16px;font-size:20px;font-family:var(--display)}
+.meter{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+.stars{display:flex;gap:6px;justify-content:center}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.fx i{position:absolute;top:-12px;width:9px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.seg{display:flex;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 10px;font:800 13px var(--body);cursor:pointer;color:var(--muted);min-width:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.icobtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.icobtn[aria-pressed="false"]{color:var(--muted)}
+.stats{margin-left:0!important}
+.bld .qrdot{display:none}.bld.qrd .qrdot{display:block}
+.stampc.gold{border-color:#e0a200;box-shadow:0 0 0 2px rgba(255,197,49,.45)}
+.qb{font-style:normal;background:#ffc531;color:#3b2a24;border-radius:6px;padding:0 4px;font-size:10px}
+.photo{position:relative;border-radius:18px;overflow:hidden;background:var(--panel2);aspect-ratio:16/9;max-width:100%}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.photo .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-weight:700;font-size:13px;text-align:center;padding:8px}
+.names{display:flex;flex-direction:column;gap:3px;font-weight:700}
+.names em{font-style:normal;display:inline-block;width:30px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.qrbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;background:var(--panel2);border-radius:18px;padding:12px}
+.qr{width:120px;max-width:100%;border-radius:10px;overflow:hidden;background:#fff}
+.qr svg{display:block;width:100%;height:auto}
+.qrbox .search{font-size:11px;padding:6px 10px}
+.sec{margin:6px 0 6px;font:800 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.witem{border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:var(--body)}
+.witem svg,.witem .nopv{width:54px;height:54px}
+.witem .nopv{display:grid;place-items:center;font-size:24px;color:var(--muted)}
+.witem.on{border-color:var(--accent);background:var(--panel2)}
+.witem .wn{font-weight:800;font-size:12px;line-height:1.2;text-align:center}
+.witem .wp{font-size:11px;font-weight:800;color:var(--teal)}
+@media (max-width:920px){.tools{margin-left:auto}}
+.tabs{display:flex!important;flex-wrap:wrap;border-radius:22px!important}
+.tab{flex:1 1 28%;white-space:nowrap}
+#gRings{pointer-events:none}
+.mk{animation:bounce .9s ease-in-out infinite}
+.vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.start{position:fixed;inset:0;z-index:80;display:flex;overflow:auto;background:var(--out)}
+.stbg{position:absolute;inset:0;overflow:hidden}
+.stbg svg{position:absolute;inset:-4%;width:108%;height:108%;filter:blur(7px) saturate(1.1)}
+.start::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 40%,transparent));z-index:0}
+.stwrap{position:relative;z-index:1;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:880px;width:100%;padding:24px max(16px,env(safe-area-inset-left,0px)) 28px}
+.start h1{margin:0;font:800 clamp(44px,9vw,84px)/1 var(--display);letter-spacing:-.02em;color:var(--ink);text-shadow:0 4px 0 var(--panel),0 8px 0 var(--line)}
+.sttag{margin:0;max-width:34em;font-weight:700;color:var(--ink);text-wrap:balance}
+.stpick{margin:6px 0 0;font:800 14px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mascots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.mas{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;padding:2px 2px 6px;border-radius:22px;font:800 13px var(--body);color:var(--ink);animation:jump 1.9s ease-in-out infinite;transform-origin:50% 100%}
+.mas svg{width:clamp(64px,12vw,98px);height:auto;filter:drop-shadow(0 5px 0 var(--shadow))}
+.mas.on{background:color-mix(in srgb,var(--panel) 80%,transparent);box-shadow:0 0 0 3px var(--accent)}
+.mas.on svg{animation:wag .7s ease-in-out infinite;transform-origin:50% 90%}
+.mas:hover{animation-duration:.8s}
+.stform{display:flex;flex-direction:column;gap:10px;width:min(360px,100%);background:color-mix(in srgb,var(--panel) 88%,transparent);padding:14px;border-radius:24px;border:2px solid var(--line);text-align:left}
+.stform .big{font-size:24px}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1,1)}38%{transform:translateY(-20px) scale(.97,1.04)}52%{transform:translateY(-20px)}72%{transform:translateY(0) scale(1.05,.94)}84%{transform:translateY(0) scale(1)}}
+@keyframes wag{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.spot{cursor:pointer;outline:none}.spot:focus-visible ellipse{stroke:var(--accent);stroke-width:3}
+.spot.shake{animation:shk .35s}
+.found{animation:pop .3s ease-out;transform-box:fill-box}
+.scene{display:block;width:100%;height:auto;border-radius:16px;border:2px solid var(--line)}
+.chip.ok{border-color:var(--teal)}
+.medal.off{filter:grayscale(1);opacity:.35}
+.medalbox{display:flex;gap:14px;align-items:center;background:var(--panel2);border-radius:18px;padding:12px}
+.medalbox .bname{font:800 18px var(--display)}
+.pcs{display:flex;gap:5px;justify-content:center}
+.pc{width:22px;height:22px;border-radius:7px;background:var(--line)}.pc.on{background:var(--teal)}
+.pieceart{display:flex;justify-content:center}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:16px;border:2px solid var(--line);background:var(--panel)}
+.step.open{border-color:var(--accent);background:var(--panel2)}
+.step.locked .stic svg:first-child{filter:grayscale(1);opacity:.45}
+.step.locked{color:var(--muted)}
+.stic{position:relative;width:48px;height:48px}.stic>svg:first-child{width:48px;height:48px}
+.stbadge{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.step.done .stbadge{background:var(--teal);color:#fff}.step.open .stbadge{background:var(--accent);color:var(--accent-ink)}
+.stt b{display:block;font-size:14px;line-height:1.2}.stt span{font-size:12px;color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.bitem{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:11px;font-weight:800;line-height:1.2;color:var(--muted)}
+.bitem.on{color:var(--ink)}
+.lbrow{display:grid;grid-template-columns:26px 42px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:14px}
+.lbrow:nth-child(odd){background:var(--panel2)}.lbrow.me{outline:2px solid var(--accent)}
+.rk{font:800 15px var(--display);text-align:center;color:var(--muted)}
+.lbf{width:42px;height:42px}.lbf svg{width:100%;height:100%}
+.lbn b{display:block;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.lbn span{font-size:12px;color:var(--muted)}
+.lbs{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.polaroid{position:relative;background:#fff;color:#3b2a24;border-radius:6px;padding:10px 10px 8px;box-shadow:0 6px 0 rgba(0,0,0,.12);transform:rotate(-1.5deg);max-width:300px;margin:0 auto;width:100%}
+.pimg{aspect-ratio:4/3;background:#f1e6d6;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:13px;color:#7d6256;text-align:center}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pcap{font:800 13px var(--body);padding-top:6px;text-align:center}
+.stick{position:absolute;right:-10px;bottom:6px;width:62px;transform:rotate(8deg)}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes dash{to{stroke-dashoffset:-16}}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}
+@keyframes wave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media (max-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .panel{max-height:none}
+  .stats{margin-left:0;width:100%}
+  .stat{flex:1}
+}
+@media (max-width:480px){
+  .opts{grid-template-columns:1fr}
+  .brand{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<noscript>Campus Critters cần JavaScript để chạy. / 이 게임은 JavaScript가 필요합니다. / This game needs JavaScript.</noscript>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <button class="face" id="meface" aria-label="Đổi nhân vật" title="Đổi nhân vật"></button>
+      <div>Campus Critters<small id="hello">Khám phá khuôn viên cùng các bạn thú nhỏ</small></div>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language"><button data-lang="vi" aria-pressed="true">VI</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="ko" aria-pressed="false" class="kr">한</button></div>
+      <button class="icobtn" id="bSfx" aria-pressed="true"></button>
+      <button class="icobtn" id="bMus" aria-pressed="false"></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span id="lblPts">Điểm</span><b id="sPts">0</b></div>
+      <div class="stat"><span><span id="lblLv">Cấp</span> <span id="sLv" style="font-size:inherit;letter-spacing:inherit">1</span></span><div class="lvbar"><i id="sLvBar"></i></div></div>
+      <div class="stat"><span id="lblSt">Dấu mộc</span><b id="sStamp">0/27</b></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="mapcard" aria-label="Bản đồ khuôn viên">
+      <div class="mbar" id="mbar" aria-live="polite"></div>
+      <svg id="map" viewBox="0 8 535 345" role="application" aria-label="Bản đồ khuôn viên, bấm vào tòa nhà để di chuyển"></svg>
+      <div class="npcbar">
+        <div class="npcface" id="npcFace"></div>
+        <div class="bubble" id="npcText" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">Nhiệm vụ</button>
+        <button class="tab" role="tab" id="t5" aria-selected="false" aria-controls="p5">Hành trình</button>
+        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2">Danh bạ</button>
+        <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3">Hộ chiếu</button>
+        <button class="tab" role="tab" id="t4" aria-selected="false" aria-controls="p4">Tủ đồ</button>
+        <button class="tab" role="tab" id="t6" aria-selected="false" aria-controls="p6">Xếp hạng</button>
+      </div>
+      <div class="pane" id="p1" role="tabpanel" aria-labelledby="t1"></div>
+      <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+        <input class="search" id="q" type="search" placeholder="Tìm theo số, tên Việt hoặc tên Hàn" aria-label="Tìm tòa nhà">
+        <ul class="leg" id="leg"></ul>
+      </div>
+      <div class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden></div>
+      <div class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden></div>
+      <div class="pane" id="p6" role="tabpanel" aria-labelledby="t6" hidden></div>
+      <div class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+        <p class="hint" id="passH"></p>
+        <div class="pgrid" id="pgrid"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="stbg" id="stBg" aria-hidden="true"></div>
+  <div class="stwrap">
+    <div class="seg" role="group" aria-label="Language"><button data-lang="vi" aria-pressed="true">VI</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="ko" aria-pressed="false" class="kr">한</button></div>
+    <h1 id="stTitle">Campus Critters</h1>
+    <p class="sttag" id="stTag"></p>
+    <h2 class="stpick" id="stPickLbl"></h2>
+    <div class="mascots" id="stMas" role="radiogroup"></div>
+    <div class="stform">
+      <label class="field"><span id="stNameLbl"></span><input id="stName" maxlength="16" autocomplete="off"></label>
+      <button class="btn big" id="stGo"></button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="overlay" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="fx" id="fx"></div>
+
+<script src="qrcode.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin+location.pathname:'https://thuylinh-campus-critters.github.io/';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const M=u=>Math.max(5,Math.round(u*1.5/5)*5); /* 1 đơn vị bản đồ ≈ 1,5 m */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Dữ liệu tòa nhà ---------- */
+const B=[
+{id:1,kr:'정문',vn:'Cổng chính',en:'Main Gate',x:213,y:321,type:'gate',c:['Nơi mọi sinh viên bước vào trường mỗi sáng.','Where every student walks in each morning.','학생들이 아침마다 들어서는 학교의 입구예요.']},
+{id:2,kr:'50주년 기념관',vn:'Nhà kỷ niệm 50 năm',en:'50th Anniversary Hall',x:231,y:268,type:'hall',w:32,h:19,c:['Tòa nhà trắng lớn ngay sau cổng chính, dựng để kỷ niệm 50 năm thành lập trường.','The big white building just past the main gate, built for the school’s 50th anniversary.','정문을 지나 바로 보이는 큰 흰 건물로, 개교 50주년을 기념해 지었어요.']},
+{id:3,kr:'아동연구원',vn:'Viện nghiên cứu trẻ em',en:'Child Research Institute',x:314,y:271,type:'kid',c:['Nơi các thầy cô nghiên cứu cách trẻ nhỏ lớn lên và học hỏi.','Where teachers study how young children grow and learn.','선생님들이 아이들이 어떻게 자라고 배우는지 연구하는 곳이에요.']},
+{id:4,kr:'기독교교육관(대학교회)',vn:'Nhà thờ đại học',en:'University Church',x:273,y:233,type:'church',c:['Tòa nhà có thánh giá, nơi cầu nguyện và sinh hoạt tôn giáo.','The building with a cross, used for prayer and worship.','십자가가 있는 건물로, 기도와 예배를 드리는 곳이에요.']},
+{id:5,kr:'인문사회관',vn:'Nhà Nhân văn và Xã hội',en:'Humanities & Social Sciences Hall',x:359,y:194,type:'study',w:26,h:19,c:['Các lớp về văn học, lịch sử và xã hội học diễn ra ở đây.','Literature, history and sociology classes are held here.','문학, 역사, 사회학 수업이 열리는 곳이에요.']},
+{id:6,kr:'조형예술관',vn:'Nhà Mỹ thuật tạo hình',en:'Fine Arts Hall',x:402,y:150,type:'art',c:['Nơi sinh viên vẽ tranh, nặn tượng và làm đồ thủ công.','Where students paint, sculpt and make crafts.','학생들이 그림을 그리고 조각과 공예를 하는 곳이에요.']},
+{id:7,kr:'중앙도서관',vn:'Thư viện trung tâm',en:'Central Library',x:333,y:143,type:'study',w:24,h:18,c:['Nơi mượn sách, đọc sách và học bài thật yên tĩnh.','Where you borrow books and study in peace and quiet.','책을 빌리고 조용히 공부하는 곳이에요.']},
+{id:8,kr:'학생누리관',vn:'Nhà sinh hoạt sinh viên',en:'Student Center',x:340,y:111,type:'hall',c:['Căng tin, câu lạc bộ và góc nghỉ chân của sinh viên.','Cafeteria, clubs and a cozy resting corner for students.','학생 식당, 동아리방, 쉼터가 모여 있는 곳이에요.']},
+{id:9,kr:'고명우기념관(대학원)',vn:'Nhà Ko Myung-woo (Cao học)',en:'Ko Myung-woo Hall (Graduate School)',x:374,y:121,type:'study',c:['Các anh chị học thạc sĩ và tiến sĩ làm việc ở đây.','Master’s and doctoral students study here.','석사와 박사 과정 선배들이 공부하는 곳이에요.']},
+{id:10,kr:'제1과학관',vn:'Nhà Khoa học 1',en:'Science Hall 1',x:338,y:78,type:'study',c:['Phòng thí nghiệm đầu tiên, nơi có ống nghiệm và kính hiển vi.','The first science building, full of test tubes and microscopes.','시험관과 현미경이 가득한 첫 번째 과학관이에요.']},
+{id:11,kr:'제2과학관',vn:'Nhà Khoa học 2',en:'Science Hall 2',x:384,y:96,type:'study',c:['Tòa thí nghiệm thứ hai, đứng cạnh nhà Khoa học 1.','The second science building, right next to Science Hall 1.','제1과학관 옆에 있는 두 번째 과학관이에요.']},
+{id:12,kr:'부속어린이집',vn:'Nhà trẻ trực thuộc',en:'Affiliated Daycare',x:450,y:40,type:'kid',w:18,h:14,c:['Nơi có các bé xíu đang tập đi và chơi đùa.','Where tiny toddlers play all day.','아주 작은 아기들이 하루 종일 노는 곳이에요.']},
+{id:13,kr:'사택',vn:'Nhà công vụ',en:'Staff Housing',x:430,y:72,type:'home',w:18,h:14,c:['Nơi ở của giảng viên và nhân viên nhà trường.','Homes for teachers and staff.','교수님과 직원들이 사는 집이에요.']},
+{id:14,kr:'국제교육관',vn:'Nhà Giáo dục quốc tế',en:'International Education Hall',x:488,y:97,type:'study',c:['Du học sinh từ nhiều nước học tiếng ở đây.','Exchange students from many countries study the language here.','여러 나라에서 온 유학생들이 언어를 배우는 곳이에요.']},
+{id:15,kr:'바롬기념관',vn:'Nhà kỷ niệm Barom',en:'Barom Memorial Hall',x:389,y:38,type:'hall',c:['Tòa kỷ niệm đứng ở rìa phía bắc, gần khu nhà trẻ.','A memorial hall on the northern edge, near the daycare.','어린이집 가까이, 북쪽 끝에 있는 기념관이에요.']},
+{id:16,kr:'샬롬하우스(기숙사)',vn:'Ký túc xá Shalom House',en:'Shalom House (Dorm)',x:300,y:53,type:'dorm',c:['Ký túc xá, nơi các bạn sinh viên ngủ và ăn mì đêm.','A dorm where students sleep and eat midnight noodles.','학생들이 자고 야식으로 라면을 먹는 기숙사예요.']},
+{id:17,kr:'국제생활관(기숙사)',vn:'Ký túc xá Quốc tế',en:'International Residence (Dorm)',x:237,y:72,type:'dorm',c:['Ký túc xá dành cho du học sinh quốc tế.','A dorm for international students.','유학생들이 지내는 기숙사예요.']},
+{id:18,kr:'바롬인성교육관',vn:'Nhà Giáo dục nhân cách Barom',en:'Barom Character Education Hall',x:190,y:66,type:'study',w:21,h:19,c:['Cao nhất vùng phía tây bắc, dạy về nhân cách và kỹ năng sống.','The tallest building in the northwest, teaching character and life skills.','북서쪽에서 가장 높은 건물로, 인성과 생활 기술을 가르쳐요.']},
+{id:19,kr:'대강당',vn:'Đại giảng đường',en:'Grand Auditorium',x:252,y:128,type:'hall',w:22,h:15,c:['Hội trường lớn cho lễ khai giảng, tốt nghiệp và biểu diễn.','The big hall for opening ceremonies, graduations and shows.','입학식, 졸업식, 공연을 하는 큰 강당이에요.']},
+{id:20,kr:'창의교육관',vn:'Nhà Giáo dục sáng tạo',en:'Creative Education Hall',x:224,y:148,type:'study',w:19,h:14,c:['Lớp học nhiều ý tưởng mới, nằm cạnh Đại giảng đường.','Classrooms full of new ideas, next to the Grand Auditorium.','대강당 옆에 있는, 새로운 아이디어가 넘치는 교실이에요.']},
+{id:21,kr:'앤더슨기념관',vn:'Nhà kỷ niệm Anderson',en:'Anderson Memorial Hall',x:200,y:126,type:'hall',c:['Tòa kỷ niệm mang tên một nhà sáng lập người nước ngoài.','A memorial hall named after a foreign founder.','외국인 설립자의 이름을 딴 기념관이에요.']},
+{id:22,kr:'전문대학원관',vn:'Nhà Cao học chuyên ngành',en:'Professional Graduate School',x:190,y:162,type:'study',c:['Nơi học các chương trình cao học chuyên sâu.','Where specialised graduate programs are taught.','전문 대학원 과정을 공부하는 곳이에요.']},
+{id:23,kr:'별관',vn:'Nhà phụ (Annex)',en:'Annex',x:164,y:157,type:'home',w:18,h:13,c:['Tòa nhà phụ nằm riêng một góc phía tây.','A small extra building tucked in the west.','서쪽 한 구석에 따로 있는 작은 건물이에요.']},
+{id:24,kr:'행정관',vn:'Nhà Hành chính',en:'Administration Building',x:172,y:128,type:'admin',c:['Nơi nộp hồ sơ, hỏi học phí và xin giấy xác nhận.','Where you hand in forms, ask about tuition and get certificates.','서류를 내고 등록금을 묻고 증명서를 받는 곳이에요.']},
+{id:25,kr:'체육관',vn:'Nhà thể chất',en:'Gymnasium',x:64,y:140,type:'sport',w:26,h:17,c:['Nơi chơi bóng, chạy nhảy và tập thể dục.','Where you play ball games and work out.','공놀이를 하고 운동하는 곳이에요.']},
+{id:26,kr:'남문',vn:'Cổng Nam',en:'South Gate',x:26,y:128,type:'gate',c:['Cổng phía nam, ngay cạnh sân vận động.','The south gate, right beside the sports field.','운동장 바로 옆에 있는 남쪽 문이에요.']},
+{id:27,kr:'화랑초등학교',vn:'Trường tiểu học Hwarang',en:'Hwarang Elementary School',x:413,y:262,type:'school',w:26,h:17,c:['Trường của các em học sinh tiểu học, nằm ngoài rìa phía đông nam.','The elementary school on the southeast edge.','남동쪽 가장자리에 있는 초등학교예요.']}
+];
+const BY={};B.forEach(b=>BY[b.id]=b);
+const SIZE=b=>({w:b.w||20,h:b.h||15});
+const COL={
+ gate:{wall:'#ffd0cc',roof:'#e5533f'},hall:{wall:'#fff1d6',roof:'#f0a53a'},study:{wall:'#dff1ff',roof:'#4f9fd8'},
+ kid:{wall:'#ffe3ef',roof:'#ee7fa7'},church:{wall:'#f6f0ff',roof:'#8a6fd1'},art:{wall:'#e6f9d8',roof:'#6cb44b'},
+ dorm:{wall:'#ffdfe0',roof:'#d9605f'},home:{wall:'#f3e4d0',roof:'#a8764d'},admin:{wall:'#fff6bf',roof:'#d9a81f'},
+ sport:{wall:'#d8f6e8',roof:'#27a37a'},school:{wall:'#ffe6c8',roof:'#e8803a'}
+};
+const STROKE='#5a3f35';
+
+/* ---------- Trạng thái ---------- */
+const KEY='campus-critters-v1';
+const DEF_EQ={hat:'none',glasses:'none',scarf:'#e5533f',pet:'none'};
+const S={name:'',animal:'cat',earned:0,wallet:0,visited:new Set(),qr:new Set(),done:0,coins:0,slots:[],active:null,won:false,
+ lang:'vi',sfx:true,music:false,own:new Set(),eq:Object.assign({},DEF_EQ),chain:new Set(),badges:new Set(),items:new Set()};
+let DBN=null,PID=null,boardRows=null,boardState='init',lastSig='',pushT=null;
+try{
+ const d=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(d){
+  S.name=d.name||'';S.animal=['bunny','cat','bear','owl','fox','panda','pig'].includes(d.animal)?d.animal:'cat';
+  S.earned=(d.earned!=null?d.earned:d.points)|0;S.wallet=(d.wallet!=null?d.wallet:d.points)|0;
+  S.visited=new Set(d.visited||[]);S.qr=new Set(d.qr||[]);S.done=d.done|0;S.coins=d.coins|0;S.won=!!d.won;
+  if(['vi','en','ko'].includes(d.lang))S.lang=d.lang;
+  if(d.sfx===false)S.sfx=false;S.music=!!d.music;S.own=new Set(d.own||[]);S.chain=new Set(d.chain||[]);S.badges=new Set(d.badges||[]);S.items=new Set(d.items||[]);S.eq=Object.assign({},DEF_EQ,d.eq||{});
+  S.saved=true;
+ }else{
+  const nl=(navigator.language||'vi').slice(0,2);if(nl==='ko'||nl==='en')S.lang=nl;
+ }
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({name:S.name,animal:S.animal,earned:S.earned,wallet:S.wallet,visited:[...S.visited],qr:[...S.qr],done:S.done,coins:S.coins,won:S.won,lang:S.lang,sfx:S.sfx,music:S.music,own:[...S.own],eq:S.eq,chain:[...S.chain],badges:[...S.badges],items:[...S.items]}))}catch(e){}
+ pushScore()}
+const LI=()=>({vi:0,en:1,ko:2})[S.lang];
+const lvl=()=>1+Math.floor(S.earned/100);
+
+/* ---------- Ngôn ngữ ---------- */
+const KINDS=['bunny','cat','bear','owl','fox','panda','pig'];
+const K6=['cat','bunny','bear','fox','panda','pig'];
+const KNN={owl:['Cú','Owl','부엉이'],cat:['Mèo','Cat','고양이'],bunny:['Thỏ','Bunny','토끼'],bear:['Gấu','Bear','곰'],fox:['Cáo','Fox','여우'],panda:['Gấu trúc','Panda','판다'],pig:['Heo','Piglet','돼지']};
+const KN=k=>KNN[k][LI()];
+const L={
+ sub:[n=>'Xin chào, '+n+'! Hôm nay đi đâu nào?',n=>'Hi, '+n+'! Where to today?',n=>n+'님, 안녕하세요! 오늘은 어디로 갈까요?'],
+ pts:['Điểm','Points','점수'],lv:['Cấp','Level','레벨'],stamps:['Dấu mộc','Stamps','도장'],
+ tM:['Nhiệm vụ','Missions','미션'],tL:['Danh bạ','Places','장소'],tP:['Hộ chiếu','Passport','여권'],tW:['Tủ đồ','Wardrobe','옷장'],
+ mapAria:['Bản đồ khuôn viên, bấm vào tòa nhà để di chuyển','Campus map, tap a building to walk there','캠퍼스 지도, 건물을 눌러 이동하세요'],
+ noM:['Chưa có nhiệm vụ','No mission yet','진행 중인 미션이 없어요'],
+ noMd:['Chọn một nhiệm vụ ở bảng bên cạnh, hoặc bấm tòa nhà để đi dạo và đóng dấu.','Pick a mission from the panel, or tap a building to stroll and collect stamps.','미션을 고르거나, 건물을 눌러 산책하며 도장을 모아 보세요.'],
+ hintB:['Chỉ vị trí (−5)','Show it (−5)','위치 보기 (−5)'],drop:['Bỏ nhiệm vụ','Give up','포기하기'],
+ boardH:['Chọn một nhiệm vụ rồi bấm tòa nhà trên bản đồ để đi. Nhặt xu trên đường để có thêm điểm.','Pick a mission, then tap a building on the map to walk. Grab coins on the way for extra points.','미션을 고른 뒤 지도의 건물을 눌러 이동하세요. 길에서 동전을 주우면 점수를 더 받아요.'],
+ acc:['Nhận','Accept','받기'],doing:['Đang làm','Active','진행 중'],
+ rew:[x=>'+'+x+' điểm',x=>'+'+x+' pts',x=>'+'+x+'점'],rewE:['+15 đến +45 điểm','+15 to +45 pts','+15~45점'],
+ noN:[i=>'số '+i,i=>'no. '+i,i=>i+'번'],
+ gT:[b=>'Giao thư tới '+b,b=>'Deliver a letter to '+b,b=>b+'에 편지 배달하기'],
+ gD:[(r,i)=>r+' ở số '+i+' đang chờ lá thư của bạn.',(r,i)=>r+' at no. '+i+' is waiting for your letter.',(r,i)=>i+'번 '+r+'이(가) 편지를 기다리고 있어요.'],
+ fT:['Tòa nhà bí ẩn','Mystery building','수수께끼 건물'],
+ fD:[c=>'Gợi ý: '+c+' Đoán xem đó là tòa nào rồi đi tới đó.',c=>'Clue: '+c+' Guess which building it is and go there.',c=>'힌트: '+c+' 어느 건물인지 맞혀서 가 보세요.'],
+ qT:[b=>'Hỏi thăm '+b,b=>'Chat with '+b,b=>b+' 방문 퀴즈'],
+ qD:[(i,r)=>'Đến số '+i+' và trả lời câu hỏi của '+r+'.',(i,r)=>'Go to no. '+i+' and answer '+r+'’s question.',(i,r)=>i+'번에 가서 '+r+'의 질문에 답하세요.'],
+ eT:[k=>'Chạy việc '+k+' điểm',k=>k+'-stop errand',k=>'심부름 '+k+'곳'],
+ eD:[l=>'Ghé '+l+' theo thứ tự tùy bạn. Đi tổng quãng đường càng ngắn, càng nhiều sao.',l=>'Visit '+l+' in any order. The shorter your total walk, the more stars.',l=>l+'을(를) 순서 상관없이 들르세요. 총 거리가 짧을수록 별이 많아요.'],
+ sT:['Chạy bộ buổi sáng','Morning run','아침 달리기'],
+ sD:['Đến Nhà thể chất (số 25) rồi nhấn thật nhanh để chạy hết vòng sân.','Go to the Gymnasium (no. 25) and tap fast to run a lap.','체육관(25번)에 가서 빠르게 눌러 운동장을 한 바퀴 달리세요.'],
+ accepted:[t=>'Đã nhận: '+t,t=>'Accepted: '+t,t=>'받은 미션: '+t],
+ wait:['Hãy đợi bạn thú dừng lại rồi hãy nhận nhiệm vụ','Wait for your critter to stop first','먼저 멈춘 다음 받아 주세요'],
+ hintUsed:['Đã chỉ vị trí (−5 điểm)','Location shown (−5 pts)','위치를 알려줬어요 (−5점)'],
+ coinT:['+2 điểm, nhặt được một đồng xu','+2 pts, you found a coin','+2점, 동전을 주웠어요'],
+ stampT:[n=>'Đóng dấu số '+n+' (+3 điểm)',n=>'Stamp no. '+n+' collected (+3 pts)',n=>n+'번 도장 획득 (+3점)'],
+ left:[n=>'Còn '+n+' điểm nữa',n=>n+' stops to go',n=>n+'곳 남았어요'],
+ lvUp:[n=>'Lên cấp '+n+'!',n=>'Level '+n+'!',n=>'레벨 '+n+' 달성!'],
+ hi:[(b,id)=>'Chào bạn! Mình trông coi <span class="kr">'+b.kr+'</span> ('+b.vn+'). '+b.c[0],0,0],
+ greet:['Chào mừng đến trường! Mình là bạn gác cổng. Hãy nhận một nhiệm vụ rồi bấm tòa nhà để đi nhé.','Welcome to campus! I’m the gate keeper. Accept a mission, then tap a building to walk there.','학교에 온 걸 환영해요! 저는 문지기예요. 미션을 받고 건물을 눌러 이동해 보세요.'],
+ wrongB:[b=>'Đây là '+b+', chưa phải tòa bạn cần tìm. Hãy xem lại gợi ý và thử tòa khác nhé!',b=>'This is '+b+', not the one you’re looking for. Check the clue and try another!',b=>'여기는 '+b+'이에요. 찾는 곳이 아니에요. 힌트를 다시 보고 다른 곳을 가 보세요!'],
+ done:['Hoàn thành!','Mission complete!','미션 완료!'],cont:['Tiếp tục','Continue','계속'],
+ letter:[r=>'Lá thư đã tới tay '+r+'. Cảm ơn bạn!',r=>'The letter reached '+r+'. Thank you!',r=>'편지가 '+r+'에게 전달됐어요. 고마워요!'],
+ rightB:[(b,w)=>'Đúng rồi, đó là '+b+(w?' (đoán sai '+w+' lần).':'.'),(b,w)=>'Correct, it’s '+b+(w?' ('+w+' wrong guesses).':'.'),(b,w)=>'정답! '+b+'예요'+(w?' (틀린 횟수 '+w+'번).':'.')],
+ errN:[(a,b)=>'Bạn đi '+a+' m. Đường ngắn nhất có thể là '+b+' m.',(a,b)=>'You walked '+a+' m. The shortest was '+b+' m.',(a,b)=>a+' m를 걸었어요. 가장 짧은 거리는 '+b+' m였어요.'],
+ lvDlg:[n=>'Bạn lên cấp '+n+'!',n=>'You reached level '+n+'!',n=>'레벨 '+n+'이 되었어요!'],
+ lv3:[' Nhiệm vụ chạy việc giờ có 4 điểm.',' Errands now have 4 stops.',' 이제 심부름이 4곳이에요.'],
+ won:['Hộ chiếu đã đủ 27 dấu mộc! Bạn là người thuộc khuôn viên nhất trường.','Passport complete with 27 stamps! You know this campus best.','도장 27개 완성! 캠퍼스를 가장 잘 아는 친구예요.'],
+ ptsEarn:[n=>'+'+n+' điểm',n=>'+'+n+' pts',n=>'+'+n+'점'],
+ later:['Để sau','Later','나중에'],
+ getPts:[n=>'Nhận +'+n+' điểm',n=>'Get +'+n+' pts',n=>'+'+n+'점 받기'],
+ right:['Đúng rồi! ','Correct! ','정답! '],again:['Chưa đúng, thử lại nhé!','Not quite, try again!','아쉬워요, 다시 해 보세요!'],
+ first:['Đúng ngay lần đầu!','Right on the first try!','한 번에 맞혔어요!'],
+ nth:[n=>'Đúng ở lần thử thứ '+n+'.',n=>'Correct on try '+n+'.',n=>n+'번째 시도에 맞혔어요.'],
+ runT:['Chạy bộ buổi sáng','Morning run','아침 달리기'],
+ runP:[n=>'Nhấn nút (hoặc phím cách) '+n+' lần trong 8 giây để chạy hết vòng sân.',n=>'Tap the button (or press Space) '+n+' times within 8 seconds to run a lap.',n=>'8초 안에 버튼(또는 스페이스바)을 '+n+'번 누르세요.'],
+ ready:['Sẵn sàng? Nhấn để bắt đầu.','Ready? Tap to start.','준비됐나요? 눌러서 시작!'],
+ runB:['CHẠY!','RUN!','달려!'],
+ ran:[(a,b)=>'Đã chạy '+a+'/'+b,(a,b)=>'Ran '+a+'/'+b,(a,b)=>a+'/'+b+' 달림'],
+ runNote:[s=>'Bạn chạy hết vòng sân trong '+s+' giây.',s=>'You ran the lap in '+s+' seconds.',s=>'운동장을 '+s+'초에 완주했어요.'],
+ timeUp:[(a,b)=>'Hết giờ rồi, mới được '+a+'/'+b+' lần.',(a,b)=>'Time’s up, only '+a+'/'+b+' taps.',(a,b)=>'시간 종료, '+a+'/'+b+'번뿐이었어요.'],
+ retry:['Thử lại','Try again','다시 하기'],
+ searchPh:['Tìm theo số, tên hoặc mô tả','Search by number, name or description','번호, 이름, 설명으로 검색'],
+ go:['Đi tới','Go','가기'],noRes:['Không tìm thấy. Thử số hoặc một từ khác, ví dụ “thư viện”.','Nothing found. Try a number or another word, like “library”.','결과가 없어요. 번호나 다른 단어로 찾아보세요.'],
+ passH:['Ghé mỗi tòa nhà một lần để đóng dấu và gặp cư dân của nó. Quét mã QR thật ở trường sẽ được dấu vàng.','Visit each building once to stamp it and meet its resident. Scanning a real QR code on campus earns a gold stamp.','건물마다 한 번 들러 도장을 받고 주민을 만나 보세요. 실제 캠퍼스의 QR을 스캔하면 금도장을 받아요.'],
+ notYet:['Chưa ghé','Not yet','미방문'],
+ welcome:['Chọn bạn đồng hành','Choose your buddy','친구를 골라요'],change:['Đổi nhân vật','Change character','캐릭터 바꾸기'],
+ welcomeP:['Chọn một bạn thú để dẫn đường quanh khuôn viên.','Pick a critter to guide you around campus.','캠퍼스를 함께 돌 동물 친구를 골라 주세요.'],
+ yourName:['Tên của bạn','Your name','이름'],defName:['Bạn nhỏ','Little friend','친구'],
+ enter:['Vào trường!','Enter campus!','입학하기!'],saveB:['Lưu','Save','저장'],
+ reset:['Chơi lại từ đầu','Start over','처음부터'],reset2:['Bấm lần nữa để xóa tiến độ','Tap again to erase progress','한 번 더 누르면 기록이 지워져요'],
+ resetOk:['Đã bắt đầu lại','Started over','처음부터 다시 시작해요'],
+ /* câu hỏi */
+ qTrans:[k=>'Tên <span class="kr">'+k+'</span> nghĩa là gì?',k=>'What does <span class="kr">'+k+'</span> mean?',k=>'<span class="kr">'+k+'</span>의 영어 이름은 무엇일까요?'],
+ qTransE:[(k,n)=>'<span class="kr">'+k+'</span> là '+n+'.',(k,n)=>'<span class="kr">'+k+'</span> means '+n+'.',(k,n)=>'<span class="kr">'+k+'</span> = '+n+'.'],
+ qNum:[n=>'Tòa “'+n+'” mang số mấy trên bản đồ?',n=>'Which number is “'+n+'” on the map?',n=>'지도에서 “'+n+'”은(는) 몇 번인가요?'],
+ qNumO:[i=>'Số '+i,i=>'No. '+i,i=>i+'번'],
+ qNumE:[(n,i)=>n+' là số '+i+'.',(n,i)=>n+' is no. '+i+'.',(n,i)=>n+'은(는) '+i+'번이에요.'],
+ qClue:[c=>'Mô tả: “'+c+'” Đó là tòa nào?',c=>'Description: “'+c+'” Which building is it?',c=>'설명: “'+c+'” 어느 건물일까요?'],
+ qClueE:[(n,i)=>'Đó là '+n+' (số '+i+').',(n,i)=>'It’s '+n+' (no. '+i+').',(n,i)=>n+'('+i+'번)이에요.'],
+ qNear:[n=>'Trên bản đồ, tòa nào đứng gần “'+n+'” nhất?',n=>'Which building stands closest to “'+n+'”?',n=>'“'+n+'”에서 가장 가까운 건물은?'],
+ qNearE:[(i,n,m)=>'Gần nhất là số '+i+' ('+n+'), cách khoảng '+m+' m.',(i,n,m)=>'Closest is no. '+i+' ('+n+'), about '+m+' m away.',(i,n,m)=>'가장 가까운 곳은 '+i+'번('+n+'), 약 '+m+' m예요.'],
+ qPath:[(a,b)=>'Từ “'+a+'” đi theo đường ngắn nhất tới “'+b+'”. Bạn sẽ đi ngang qua tòa nào?',(a,b)=>'Walking the shortest way from “'+a+'” to “'+b+'”, which building do you pass?',(a,b)=>'“'+a+'”에서 “'+b+'”까지 가장 짧은 길로 가면 어느 건물을 지날까요?'],
+ qPathE:[(p,m)=>'Lộ trình: '+p+' (khoảng '+m+' m).',(p,m)=>'Route: '+p+' (about '+m+' m).',(p,m)=>'경로: '+p+' (약 '+m+' m).'],
+ f1:['Khuôn viên có bao nhiêu ký túc xá?','How many dorms are on campus?','캠퍼스에 기숙사는 몇 개인가요?'],
+ f1e:['Có 2: Shalom House (số 16) và Ký túc xá Quốc tế (số 17).','Two: Shalom House (no. 16) and the International Residence (no. 17).','2개: 샬롬하우스(16번)와 국제생활관(17번)이에요.'],
+ f2:['Trên bản đồ có mấy cổng trường?','How many gates does the map show?','지도에 문이 몇 개 있나요?'],
+ f2e:['Cổng chính (số 1) và Cổng Nam (số 26).','The Main Gate (no. 1) and the South Gate (no. 26).','정문(1번)과 남문(26번)이에요.'],
+ f3:['Có bao nhiêu nhà Khoa học?','How many science halls are there?','과학관은 몇 개인가요?'],
+ f3e:['Nhà Khoa học 1 (số 10) và 2 (số 11).','Science Hall 1 (no. 10) and 2 (no. 11).','제1과학관(10번)과 제2과학관(11번)이에요.'],
+ f4:['Bản đồ đánh số tất cả bao nhiêu địa điểm?','How many numbered places are on the map?','지도에 번호가 붙은 곳은 모두 몇 곳인가요?'],
+ f4e:['Từ số 1 (Cổng chính) tới số 27 (Trường tiểu học Hwarang).','From no. 1 (Main Gate) to no. 27 (Hwarang Elementary).','1번(정문)부터 27번(화랑초등학교)까지예요.'],
+ f5:['Có bao nhiêu tòa mang chữ <span class="kr">기념관</span> (nhà kỷ niệm) trong tên?','How many buildings have <span class="kr">기념관</span> (memorial hall) in their name?','이름에 <span class="kr">기념관</span>이 들어간 건물은 몇 개인가요?'],
+ f5e:[l=>'Đó là số '+l+'.',l=>'They are no. '+l+'.',l=>l+'번이에요.'],
+ /* tủ đồ, QR, âm thanh */
+ wH:['Dùng điểm để mua đồ cho bạn thú. Bạn bè đi cùng sẽ chạy theo sau bạn trên bản đồ.','Spend points on outfits. A pet buddy follows you around the map.','점수로 꾸미기 아이템을 사세요. 친구 동물이 지도에서 졸졸 따라와요.'],
+ wHat:['Mũ và phụ kiện','Hats','모자'],wGl:['Kính','Glasses','안경'],wSc:['Màu khăn','Scarf color','목도리 색'],wPet:['Bạn đồng hành','Pet buddy','동행 친구'],
+ none:['Không','None','없음'],
+ wOwn:['Đã có','Owned','보유'],wOn:['Đang dùng','Wearing','착용 중'],wNo:['Chưa đủ điểm','Not enough points','점수가 부족해요'],wBuy:[n=>'Đã mua (−'+n+')',n=>'Bought (−'+n+')',n=>'구매 완료 (−'+n+')'],
+ item:{
+  'hat:cap':['Mũ tốt nghiệp','Graduation cap','졸업 모자'],'hat:bow':['Nơ hồng','Pink bow','분홍 리본'],'hat:flower':['Hoa cài tóc','Flower','꽃 핀'],'hat:crown':['Vương miện','Crown','왕관'],
+  'glasses:round':['Kính tròn','Round glasses','동그란 안경'],'glasses:sun':['Kính râm','Sunglasses','선글라스'],
+  'scarf:#e5533f':['Đỏ','Red','빨강'],'scarf:#3f8fe5':['Xanh dương','Blue','파랑'],'scarf:#f2b61f':['Vàng','Yellow','노랑'],'scarf:#2fb58c':['Xanh lá','Green','초록'],'scarf:#d96bb3':['Hồng','Pink','분홍']
+ },
+ detail:['Chi tiết','Details','자세히'],onMap:['Chỉ trên bản đồ','Show on map','지도에서 보기'],close:['Đóng','Close','닫기'],
+ names:['Tên gọi','Names','이름'],noPhoto:['Chưa có ảnh thật của tòa này','No real photo yet','아직 실제 사진이 없어요'],
+ qrH:['Mã QR check-in','Check-in QR code','체크인 QR 코드'],
+ qrP:['Dán mã này ở tòa nhà thật. Ai quét bằng camera điện thoại sẽ mở game và nhận dấu vàng tại đây (+10 điểm).','Put this code up at the real building. Anyone scanning it with a phone camera opens the game and gets a gold stamp here (+10 pts).','실제 건물에 이 코드를 붙여 두세요. 휴대폰 카메라로 스캔하면 게임이 열리고 이곳에서 금도장(+10점)을 받아요.'],
+ copy:['Sao chép liên kết','Copy link','링크 복사'],copied:['Đã sao chép liên kết','Link copied','링크를 복사했어요'],
+ qrOk:[n=>'Check-in QR thành công tại số '+n+'! Dấu vàng +10 điểm',n=>'QR check-in at no. '+n+'! Gold stamp +10 pts',n=>n+'번 QR 체크인 성공! 금도장 +10점'],
+ qrBad:['Mã QR này không hợp lệ','This QR code is not valid','유효하지 않은 QR 코드예요'],
+ sfxT:['Hiệu ứng âm thanh','Sound effects','효과음'],musT:['Nhạc nền','Music','배경 음악'],
+ qrBadge:['QR','QR','QR']
+};
+const T=(k,...a)=>{const v=L[k][LI()];return typeof v==='function'?v(...a):v};
+Object.assign(L,{
+ stTag:['Cùng các bạn thú khám phá khuôn viên, làm nhiệm vụ và sưu tầm huy hiệu','Explore campus with your animal friends, finish quests and collect badges','동물 친구들과 캠퍼스를 탐험하고, 미션을 하며 배지를 모아 보세요'],
+ stPick:['Chọn nhân vật của bạn','Pick your character','캐릭터를 골라요'],
+ stStart:['Bắt đầu','Start','시작하기'],
+ tJ:['Hành trình','Journey','여정'],tB:['Xếp hạng','Ranking','랭킹'],
+ bdg:['Huy hiệu','Badges','배지'],inv:['Vật phẩm đã tìm','Items found','찾은 물건'],
+ bNew:['Huy hiệu mới','New badge','새 배지'],
+ piece:[(a,b)=>'Mảnh bản đồ '+a+'/'+b,(a,b)=>'Map pieces '+a+'/'+b,(a,b)=>'지도 조각 '+a+'/'+b],
+ routeBtn:['Chỉ đường','Show route','길 안내'],
+ jH:['Quét mã QR tại tòa nhà thật, hoặc bấm đi tới ngay trong game, để gặp linh vật và nhận thử thách. Hoàn thành thì mở khóa tòa tiếp theo.','Scan the QR code at the real building, or walk there in the game, to meet the mascot and take its challenge. Finish it to unlock the next building.','실제 건물의 QR을 스캔하거나 게임 속에서 직접 가서 마스코트의 도전을 받으세요. 완료하면 다음 건물이 열려요.'],
+ stepN:[i=>'Chặng '+i,i=>'Stop '+i,i=>i+'번째'],
+ locked:[p=>'Hãy hoàn thành thử thách ở '+p+' trước nhé!',p=>'Finish the challenge at '+p+' first!',p=>'먼저 '+p+'의 도전을 끝내 주세요!'],
+ doneQ:['Bạn đã hoàn thành thử thách ở đây rồi.','You already finished the challenge here.','이곳의 도전은 이미 끝냈어요.'],
+ qStart:[m=>'Nhận thử thách của '+m,m=>'Take '+m+'’s challenge',m=>m+'의 도전 받기'],
+ qLocked:['Còn khóa. Hoàn thành chặng trước để mở.','Locked. Finish the previous stop to open it.','잠겨 있어요. 이전 단계를 먼저 끝내세요.'],
+ qNext:[n=>'Tòa tiếp theo: '+n,n=>'Next stop: '+n,n=>'다음 장소: '+n],
+ jDone:['Bạn đã hoàn thành cả hành trình khám phá trường!','You finished the whole campus journey!','캠퍼스 탐험 여정을 모두 마쳤어요!'],
+ gateStory:[n=>'Chào mừng đến trường! Mình tặng bạn mảnh bản đồ đầu tiên. Nó chỉ đường tới '+n+'.',n=>'Welcome to campus! Here is your first map piece. It points the way to '+n+'.',n=>'캠퍼스에 온 걸 환영해요! 첫 번째 지도 조각이에요. '+n+'으로 가는 길을 알려줘요.'],
+ claim:['Nhận mảnh bản đồ','Take the map piece','지도 조각 받기'],
+ libQ:['Thư viện mở cửa đến mấy giờ?','What time does the library close?','도서관은 몇 시까지 여나요?'],
+ libE:[t=>'Thư viện mở cửa đến '+t+'.',t=>'The library is open until '+t+'.',t=>'도서관은 '+t+'까지 열어요.'],
+ sampleNote:['Thông tin mẫu. Nhà trường hãy thay bằng thông tin thật.','Sample info. The school should replace it with real details.','예시 정보예요. 학교에서 실제 정보로 바꿔 주세요.'],
+ nextQ:['Câu tiếp','Next question','다음 문제'],
+ finP:[n=>'Trả lời '+n+' câu. Cần đúng ngay lần đầu ít nhất 2 câu để qua.',n=>'Answer '+n+' questions. Get at least 2 right on the first try to pass.',n=>n+'문제에 답하세요. 첫 시도에 2문제 이상 맞혀야 통과해요.'],
+ finFail:['Chưa đủ, thử lại với câu hỏi mới nhé!','Not enough yet, try again with new questions!','아직 부족해요. 새 문제로 다시 도전해 보세요!'],
+ gymP:['Chọn một cách để vượt thử thách: chụp ảnh check-in hoặc làm mini-game bấm nhanh.','Pick a way to pass: take a check-in photo, or play the quick-tap mini-game.','도전 방법을 고르세요: 체크인 사진 찍기, 또는 빠르게 누르기 미니게임.'],
+ photoB:['Chụp ảnh check-in','Check-in photo','체크인 사진'],gameB:['Mini-game bấm nhanh','Quick-tap game','빠르게 누르기'],
+ photoPick:['Chọn hoặc chụp ảnh','Choose or take a photo','사진 선택 또는 촬영'],
+ photoOk:['Ảnh đã vào khung! Ảnh chỉ nằm trên máy bạn, không gửi đi đâu.','Photo framed! It stays on your device and is not uploaded.','사진이 액자에 들어갔어요! 사진은 내 기기에만 있고 전송되지 않아요.'],
+ codeT:['Tìm ký hiệu ẩn','Find the hidden symbol','숨은 표시 찾기'],
+ codeP:['Tìm ký hiệu ngôi sao gần ký túc xá, rồi nhập mã in bên cạnh.','Find the star symbol near the dorm, then enter the code printed beside it.','기숙사 근처의 별 표시를 찾아 옆에 적힌 코드를 입력하세요.'],
+ codePh:['Nhập mã','Enter code','코드 입력'],submit:['Gửi','Submit','제출'],
+ codeBad:['Mã chưa đúng, tìm kỹ hơn nhé!','Not the right code, look again!','코드가 달라요. 다시 찾아보세요!'],
+ codeHint:['Gợi ý: ký hiệu dán gần lối vào, chỗ có đèn. (Thông tin mẫu)','Hint: the symbol is near the entrance, by a lamp. (Sample info)','힌트: 입구 근처 조명 옆에 있어요. (예시 정보)'],
+ remoteB:['Mình chưa ở trường (điểm giảm)','I’m not on campus (fewer points)','지금 학교에 없어요 (점수 감소)'],
+ hintB2:['Xem gợi ý','Show hint','힌트 보기'],
+ hidT:['Tìm vật phẩm ẩn','Find the hidden items','숨은 물건 찾기'],
+ hidP:[n=>'Chạm vào các bụi cây để tìm '+n+' vật đang giấu ở đó.',n=>'Tap the bushes to find the '+n+' hidden items.',n=>'덤불을 눌러 숨은 물건 '+n+'개를 찾으세요.'],
+ hidCount:[(a,b)=>'Đã tìm '+a+'/'+b,(a,b)=>'Found '+a+'/'+b,(a,b)=>a+'/'+b+' 찾음'],
+ hidNone:['Không có gì ở đây.','Nothing here.','여기엔 아무것도 없어요.'],hidSpot:['Bụi cây','Bush','덤불'],
+ lbH:['Bảng điểm chung của những người đang chơi.','Shared ranking of everyone playing.','함께 플레이하는 친구들의 공용 랭킹이에요.'],
+ lbYou:['bạn','you','나'],lbAnon:['Ẩn danh','Anonymous','익명'],lbLoad:['Đang tải bảng xếp hạng...','Loading ranking...','랭킹을 불러오는 중...'],
+ lbEmpty:['Chưa có ai trên bảng. Hãy là người đầu tiên!','Nobody on the board yet. Be the first!','아직 아무도 없어요. 첫 번째가 되어 보세요!'],
+ lbOff:['Bảng xếp hạng chung chưa dùng được ở đây. Điểm của bạn vẫn lưu trên máy.','The shared ranking isn’t available here. Your score is still saved on this device.','여기서는 공용 랭킹을 쓸 수 없어요. 점수는 이 기기에 저장돼요.'],
+ lbStat:[(a,b)=>a+' dấu mộc · '+b+' huy hiệu',(a,b)=>a+' stamps · '+b+' badges',(a,b)=>'도장 '+a+' · 배지 '+b]
+});
+KNN.owl=['Cú','Owl','부엉이'];
+
+const bn=b=>[b.vn,b.en,b.kr][LI()];
+const alt=b=>LI()===2?b.en:bn(b);
+const sub=b=>LI()===2?b.en:b.kr;
+const cl=b=>b.c[LI()];
+const CAP=['Mochi','Bơ','Kẹo','Bông','Nấm','Gạo','Mít','Sữa','Cốm','Xíu','Na','Đậu'];
+const MASC={1:['bunny','Mochi'],7:['cat','Mimi'],25:['bear','Boro'],9:['owl','Hoo'],22:['owl','Hootie']};
+const resident=id=>MASC[id]?{kind:MASC[id][0],name:MASC[id][1]}:{kind:K6[(id*5+2)%6],name:CAP[id%CAP.length]};
+const rname=r=>KN(r.kind)+' '+r.name;
+
+/* ---------- Đường đi ---------- */
+const JN={J1:[250,300],J2:[300,287],J3:[292,250],J4:[306,212],J5:[326,172],J10:[285,152],J11:[125,134],J12:[370,268]};
+const EDGES=[['b1','J1'],['J1','b2'],['J1','J2'],['J2','b3'],['J2','J3'],['J3','b4'],['J3','J4'],['J4','b5'],['J4','J5'],['J5','b5'],['J5','b7'],
+['b5','b6'],['b6','b9'],['b9','b8'],['b7','b8'],['b9','b11'],['b8','b10'],['b10','b11'],['b10','b16'],['b16','b17'],['b17','b18'],['b18','b21'],
+['b11','b13'],['b13','b12'],['b13','b14'],['b10','b15'],['b15','b12'],['J5','J10'],['J10','b19'],['b19','b20'],['b20','b22'],['b22','b23'],
+['b23','b24'],['b24','b21'],['b21','b20'],['b24','J11'],['J11','b25'],['b25','b26'],['b3','J12'],['J12','b27']];
+const N=[],NI={};
+B.forEach(b=>{NI['b'+b.id]=N.length;N.push({id:'b'+b.id,x:b.x,y:b.y,b})});
+Object.keys(JN).forEach(k=>{NI[k]=N.length;N.push({id:k,x:JN[k][0],y:JN[k][1]})});
+const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const E=EDGES.map(([a,b])=>[NI[a],NI[b]]);
+const n=N.length;
+const D=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:Infinity));
+const NX=Array.from({length:n},()=>Array(n).fill(-1));
+E.forEach(([a,b])=>{const d=hyp(N[a],N[b]);D[a][b]=D[b][a]=d;NX[a][b]=b;NX[b][a]=a});
+for(let i=0;i<n;i++)NX[i][i]=i;
+for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(D[i][k]+D[k][j]<D[i][j]-1e-9){D[i][j]=D[i][k]+D[k][j];NX[i][j]=NX[i][k]}}
+function pathIdx(i,j){const p=[i];let g=0;while(i!==j&&g++<200){i=NX[i][j];p.push(i)}return p}
+const bi=id=>NI['b'+id];
+
+/* ---------- Thú cưng (SVG) ---------- */
+const PAL={
+ cat:{fur:'#ffb468',fur2:'#fff2df',inner:'#ff9fa8',dark:'#e58a3c'},
+ bunny:{fur:'#fcf5f1',fur2:'#ffffff',inner:'#ffb3c6',dark:'#e9d6d0'},
+ bear:{fur:'#b8794a',fur2:'#ecd0ae',inner:'#ecd0ae',dark:'#8e5833'},
+ fox:{fur:'#ff8a3d',fur2:'#fff6ea',inner:'#3b2a24',dark:'#d96a1f'},
+ panda:{fur:'#ffffff',fur2:'#ffffff',inner:'#2e2c36',dark:'#d9d9e0'},
+ owl:{fur:'#b08a62',fur2:'#f6e6c9',inner:'#7d5a3c',dark:'#7d5a3c'},
+ pig:{fur:'#ffb5c9',fur2:'#ff95b0',inner:'#ff95b0',dark:'#f27a9b'}
+};
+function critter(k,o){
+ o=o||{};const P=PAL[k],ln='#4a3328';
+ const st='stroke="'+ln+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+ let tail='',ears='',marks='',nose='',whisk='';
+ if(k==='cat')tail='<path d="M68 86 C94 90 97 58 82 55" fill="none" stroke="'+ln+'" stroke-width="11" stroke-linecap="round"/><path d="M68 86 C94 90 97 58 82 55" fill="none" stroke="'+P.fur+'" stroke-width="6.2" stroke-linecap="round"/>';
+ if(k==='fox')tail='<ellipse cx="84" cy="74" rx="11" ry="19" transform="rotate(30 84 74)" fill="'+P.fur+'" '+st+'/><circle cx="92" cy="60" r="6" fill="#fff"/>';
+ if(k==='bunny'||k==='panda'||k==='bear')tail='<circle cx="73" cy="90" r="7" fill="'+(k==='bear'?P.fur:'#fff')+'" '+st+'/>';
+ if(k==='pig')tail='<path d="M70 86 q11 -2 7 -10 q-4 -5 -9 0" fill="none" stroke="'+ln+'" stroke-width="2.6" stroke-linecap="round"/>';
+ if(k==='cat')ears='<path d="M21 30 L23 5 L43 18Z" fill="'+P.fur+'" '+st+'/><path d="M79 30 L77 5 L57 18Z" fill="'+P.fur+'" '+st+'/><path d="M27 22 L27 12 L36 18Z" fill="'+P.inner+'"/><path d="M73 22 L73 12 L64 18Z" fill="'+P.inner+'"/>';
+ if(k==='fox')ears='<path d="M19 32 L19 1 L45 16Z" fill="'+P.fur+'" '+st+'/><path d="M81 32 L81 1 L55 16Z" fill="'+P.fur+'" '+st+'/><path d="M24 24 L24 9 L36 17Z" fill="'+P.inner+'"/><path d="M76 24 L76 9 L64 17Z" fill="'+P.inner+'"/>';
+ if(k==='bunny')ears='<g transform="rotate(-10 36 14)"><ellipse cx="36" cy="14" rx="9" ry="21" fill="'+P.fur+'" '+st+'/><ellipse cx="36" cy="15" rx="4.2" ry="14" fill="'+P.inner+'"/></g><g transform="rotate(10 64 14)"><ellipse cx="64" cy="14" rx="9" ry="21" fill="'+P.fur+'" '+st+'/><ellipse cx="64" cy="15" rx="4.2" ry="14" fill="'+P.inner+'"/></g>';
+ if(k==='bear')ears='<circle cx="24" cy="21" r="11" fill="'+P.fur+'" '+st+'/><circle cx="76" cy="21" r="11" fill="'+P.fur+'" '+st+'/><circle cx="24" cy="22" r="5.5" fill="'+P.inner+'"/><circle cx="76" cy="22" r="5.5" fill="'+P.inner+'"/>';
+ if(k==='panda')ears='<circle cx="24" cy="21" r="11" fill="'+P.inner+'" '+st+'/><circle cx="76" cy="21" r="11" fill="'+P.inner+'" '+st+'/>';
+ if(k==='pig')ears='<path d="M22 26 L16 8 L41 17Z" fill="'+P.fur+'" '+st+'/><path d="M78 26 L84 8 L59 17Z" fill="'+P.fur+'" '+st+'/><path d="M24 21 L21 13 L33 17Z" fill="'+P.inner+'"/><path d="M76 21 L79 13 L67 17Z" fill="'+P.inner+'"/>';
+ const armF=k==='panda'?P.inner:(k==='owl'?P.dark:P.fur), footF=k==='panda'?P.inner:(k==='owl'?'#ffb347':P.fur);
+ if(k==='cat')marks='<path d="M50 16 V25 M41 18 L43 25 M59 18 L57 25" stroke="'+P.dark+'" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="57" rx="14" ry="9" fill="'+P.fur2+'"/>';
+ if(k==='fox')marks='<path d="M18 50 C26 70 44 72 50 62 C56 72 74 70 82 50 C70 54 60 48 50 56 C40 48 30 54 18 50Z" fill="'+P.fur2+'"/>';
+ if(k==='panda')marks='<ellipse cx="36" cy="45" rx="8.5" ry="10.5" transform="rotate(22 36 45)" fill="'+P.inner+'"/><ellipse cx="64" cy="45" rx="8.5" ry="10.5" transform="rotate(-22 64 45)" fill="'+P.inner+'"/>';
+ if(k==='bear')marks='<ellipse cx="50" cy="57" rx="13" ry="9.5" fill="'+P.fur2+'"/>';
+ if(k==='bunny')marks='<ellipse cx="50" cy="57" rx="12" ry="8" fill="'+P.fur2+'"/>';
+ if(k==='pig')marks='<ellipse cx="50" cy="56" rx="13" ry="9.5" fill="'+P.fur2+'" '+st+'/><ellipse cx="45.5" cy="56" rx="1.9" ry="3" fill="'+ln+'"/><ellipse cx="54.5" cy="56" rx="1.9" ry="3" fill="'+ln+'"/>';
+ if(k!=='pig')nose='<ellipse cx="50" cy="53.5" rx="3.6" ry="2.6" fill="'+(k==='bunny'||k==='cat'?'#ee7f95':ln)+'"/><path d="M44.5 59 Q50 65 50 58.5 Q50 65 55.5 59" stroke="'+ln+'" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ else nose='<path d="M46 62 Q50 66 54 62" stroke="'+ln+'" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+ if(k==='owl'){ears='<path d="M24 28 L19 5 L43 17Z" fill="'+P.fur+'" '+st+'/><path d="M76 28 L81 5 L57 17Z" fill="'+P.fur+'" '+st+'/>';marks='<ellipse cx="37" cy="46" rx="14.500" ry="15" fill="'+P.fur2+'"/><ellipse cx="63" cy="46" rx="14.500" ry="15" fill="'+P.fur2+'"/>';nose='<path d="M45 53 L55 53 L50 64Z" fill="#ff9f1c" '+st+'/>'}
+ if(k==='cat')whisk='<path d="M30 55 L16 52 M30 59 L16 61 M70 55 L84 52 M70 59 L84 61" stroke="'+ln+'" stroke-width="1.5" stroke-linecap="round"/>';
+ const scarf=o.scarf?'<path d="M31 64 Q50 78 69 64 L71 73 Q50 88 29 73Z" fill="'+o.scarf+'" '+st+'/><path d="M60 79 L63 96 L72 92 L68 77Z" fill="'+o.scarf+'" '+st+'/>':'';
+ let gl='';
+ if(o.glasses==='round')gl='<circle cx="37" cy="45" r="9" fill="#fff" fill-opacity=".25" stroke="'+ln+'" stroke-width="2.2"/><circle cx="63" cy="45" r="9" fill="#fff" fill-opacity=".25" stroke="'+ln+'" stroke-width="2.2"/><path d="M46 45 h8" stroke="'+ln+'" stroke-width="2.2"/>';
+ if(o.glasses==='sun')gl='<rect x="26" y="37" width="23" height="15" rx="6" fill="#2a2638" stroke="'+ln+'" stroke-width="2"/><rect x="51" y="37" width="23" height="15" rx="6" fill="#2a2638" stroke="'+ln+'" stroke-width="2"/><path d="M49 43 h2" stroke="'+ln+'" stroke-width="2.2"/><path d="M31 41 l6 0 M56 41 l6 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>';
+ let hat='';
+ if(o.hat==='cap')hat='<path d="M34 24 v9 q16 9 32 0 v-9" fill="#3d4a70" '+st+'/><path d="M20 22 L50 9 L80 22 L50 35Z" fill="#2f3a56" '+st+'/><path d="M80 22 v14" stroke="#ffc531" stroke-width="2.6" stroke-linecap="round"/><circle cx="80" cy="38" r="3.4" fill="#ffc531" stroke="'+ln+'" stroke-width="1.4"/>';
+ if(o.hat==='bow')hat='<path d="M66 16 L86 8 L86 28Z" fill="#ff7fa8" '+st+'/><path d="M66 16 L46 8 L46 28Z" fill="#ff7fa8" '+st+'/><circle cx="66" cy="16" r="5" fill="#ff5a8c" '+st+'/>';
+ if(o.hat==='flower')hat='<g transform="translate(72 16)">'+[0,72,144,216,288].map(a=>'<circle cx="'+(Math.cos(a*Math.PI/180)*6.5).toFixed(1)+'" cy="'+(Math.sin(a*Math.PI/180)*6.5).toFixed(1)+'" r="5" fill="#ffd0e0" stroke="'+ln+'" stroke-width="1.6"/>').join('')+'<circle r="4" fill="#ffc531" stroke="'+ln+'" stroke-width="1.6"/></g>';
+ if(o.hat==='crown')hat='<path d="M30 22 L33 3 L42 14 L50 0 L58 14 L67 3 L70 22Z" fill="#ffc531" '+st+'/><circle cx="50" cy="14" r="3" fill="#e5533f" stroke="'+ln+'" stroke-width="1.2"/>';
+ const dl=o.d!=null?' style="animation-delay:-'+o.d+'s"':'';
+ return '<g class="critter">'+tail+ears+
+ '<ellipse cx="50" cy="80" rx="22" ry="17" fill="'+P.fur+'" '+st+'/><ellipse cx="50" cy="84" rx="12" ry="10" fill="'+P.fur2+'"/>'+
+ '<ellipse cx="29" cy="80" rx="6" ry="10" transform="rotate(14 29 80)" fill="'+armF+'" '+st+'/><ellipse cx="71" cy="80" rx="6" ry="10" transform="rotate(-14 71 80)" fill="'+armF+'" '+st+'/>'+
+ '<ellipse cx="38" cy="96" rx="9.5" ry="5" fill="'+footF+'" '+st+'/><ellipse cx="62" cy="96" rx="9.5" ry="5" fill="'+footF+'" '+st+'/>'+scarf+
+ '<ellipse cx="50" cy="42" rx="32" ry="27" fill="'+P.fur+'" '+st+'/>'+marks+
+ '<g class="blink"'+dl+'><circle cx="37" cy="45" r="5.2" fill="#2a1f1f"/><circle cx="63" cy="45" r="5.2" fill="#2a1f1f"/><circle cx="35.3" cy="43" r="1.9" fill="#fff"/><circle cx="61.3" cy="43" r="1.9" fill="#fff"/><circle cx="38.8" cy="47" r="1" fill="#fff"/><circle cx="64.8" cy="47" r="1" fill="#fff"/></g>'+
+ '<ellipse cx="25.5" cy="55" rx="5" ry="3" fill="#ff8fa3" opacity=".6"/><ellipse cx="74.5" cy="55" rx="5" ry="3" fill="#ff8fa3" opacity=".6"/>'+nose+whisk+gl+hat+'</g>';
+}
+const cSVG=(k,o)=>'<svg viewBox="0 0 100 104" aria-hidden="true">'+critter(k,o)+'</svg>';
+const myOpts=()=>({scarf:S.eq.scarf,hat:S.eq.hat==='none'?null:S.eq.hat,glasses:S.eq.glasses==='none'?null:S.eq.glasses});
+
+/* ---------- Âm thanh (WebAudio, không cần tệp) ---------- */
+let AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,d,o){
+ o=o||{};if(!(o.m?S.music:S.sfx))return;const c=ac();if(!c)return;
+ const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();
+ os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.08,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ os.connect(g);g.connect(c.destination);os.start(t);os.stop(t+d+.03);
+}
+const VOICE={owl:[340,260,'sine'],cat:[760,980,'triangle'],bunny:[1000,1300,'sine'],bear:[210,160,'triangle'],fox:[620,820,'square'],panda:[300,390,'sine'],pig:[250,200,'sawtooth']};
+const SFX={
+ coin(){tone(988,.09,{type:'square',v:.035});tone(1319,.18,{type:'square',v:.035,at:.08})},
+ stamp(){tone(170,.14,{type:'triangle',v:.13});tone(660,.16,{v:.06,at:.1})},
+ good(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,{type:'triangle',v:.07,at:i*.08}))},
+ bad(){tone(320,.3,{type:'sawtooth',v:.035,to:150})},
+ win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,{type:'triangle',v:.08,at:i*.1}))},
+ tap(){tone(820,.05,{type:'square',v:.025})},
+ step(){tone(rnd(430,540),.05,{v:.03})},
+ voice(k){const p=VOICE[k];tone(p[0],.1,{type:p[2],v:.045});tone(p[1],.15,{type:p[2],v:.045,at:.11})}
+};
+const PENT=[523,587,659,784,880,784,659,587];let mi=0,mt=null;
+function musicSync(){
+ if(S.music&&!mt){ac();mt=setInterval(()=>{if(!S.music)return;const i=mi++%16;tone(PENT[(i*3+(i>>2))%8]*(i%8===0?.5:1),.55,{m:1,v:.028});if(i%4===0)tone(PENT[0]/(i%8?1.5:2),1,{m:1,v:.03,type:'triangle'})},430)}
+ if(!S.music&&mt){clearInterval(mt);mt=null}
+}
+document.addEventListener('pointerdown',()=>{ac();musicSync()},{once:true});
+
+/* ---------- Vẽ bản đồ ---------- */
+const CAMPUS=[[18,112],[110,98],[150,108],[170,40],[262,32],[385,12],[470,14],[518,50],[522,125],[455,170],[438,215],[452,290],[385,308],[290,338],[222,346],[150,315],[170,255],[118,212],[58,196],[16,160]];
+const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((px-ax)*dx+(py-ay)*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+const polyD=(x,y)=>{let m=1e9;for(let i=0;i<CAMPUS.length;i++){const a=CAMPUS[i],b=CAMPUS[(i+1)%CAMPUS.length];m=Math.min(m,segD(x,y,a[0],a[1],b[0],b[1]))}return m};
+let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function buildingSVG(b){
+ const {w,h}=SIZE(b),c=COL[b.type],r=resident(b.id);
+ let s='<g class="bld" data-node="b'+b.id+'" tabindex="0" role="button" transform="translate('+b.x+','+b.y+')">';
+ s+='<ellipse class="shadow" cx="2" cy="'+(h/2+1.5)+'" rx="'+(w/2+3)+'" ry="4"/>';
+ if(b.type==='gate'){
+  s+='<rect class="body" x="'+(-w/2-2)+'" y="-6" width="5" height="'+(h/2+6)+'" rx="1.5" fill="'+c.wall+'" stroke="'+STROKE+'" stroke-width="1.5"/>'+
+     '<rect class="body" x="'+(w/2-3)+'" y="-6" width="5" height="'+(h/2+6)+'" rx="1.5" fill="'+c.wall+'" stroke="'+STROKE+'" stroke-width="1.5"/>'+
+     '<rect x="'+(-w/2-4)+'" y="-9" width="'+(w+8)+'" height="6" rx="3" fill="'+c.roof+'" stroke="'+STROKE+'" stroke-width="1.5"/>';
+ }else{
+  s+='<rect class="body" x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="4" fill="'+c.wall+'" stroke="'+STROKE+'" stroke-width="1.5"/>'+
+     '<path d="M'+(-w/2)+' '+(-h/2+5.5)+' V'+(-h/2+4)+' a4 4 0 0 1 4 -4 h'+(w-8)+' a4 4 0 0 1 4 4 v1.5Z" fill="'+c.roof+'" stroke="'+STROKE+'" stroke-width="1.5" stroke-linejoin="round"/>'+
+     '<rect x="'+(-w/4-1.8)+'" y="'+(h/6)+'" width="3.6" height="3.6" rx="1" fill="#fff" stroke="'+STROKE+'" stroke-width=".8"/>'+
+     '<rect x="'+(w/4-1.8)+'" y="'+(h/6)+'" width="3.6" height="3.6" rx="1" fill="#fff" stroke="'+STROKE+'" stroke-width=".8"/>';
+  if(b.type==='church')s+='<path d="M0 '+(-h/2-1)+' v-8 M-3 '+(-h/2-6)+' h6" stroke="'+STROKE+'" stroke-width="2" stroke-linecap="round"/>';
+ }
+ s+='<g transform="translate('+(w/2-9)+','+(h/2-17)+') scale(.2)"><g class="peek">'+critter(r.kind,{d:b.id%5})+'</g></g>';
+ const by=b.type==='gate'?-2:(-h/2+1);
+ s+='<circle cx="0" cy="'+by+'" r="7.4" fill="#fff" stroke="'+STROKE+'" stroke-width="1.6"/><text x="0" y="'+(by+3.4)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="9.5" fill="'+STROKE+'">'+b.id+'</text>';
+ s+='<circle class="qrdot" cx="'+(b.type==='gate'?9:w/2)+'" cy="'+(by-4)+'" r="3.4" fill="#ffc531" stroke="'+STROKE+'" stroke-width="1.1"/>';
+ return s+'</g>';
+}
+function buildMap(){
+ let h='';
+ h+='<rect x="-10" y="-10" width="560" height="380" fill="var(--out)"/>';
+ for(let x=2;x<535;x+=22)for(let y=186;y<352;y+=19){
+  const ok=(x<200&&y>186)||(y>318&&x>300)||(x>445&&y>225);
+  if(!ok||inPoly(x+7,y+5,CAMPUS)||polyD(x+7,y+5)<20||R()<.35)continue;
+  h+='<rect x="'+x+'" y="'+y+'" width="15" height="11" rx="3" fill="var(--house)"/><rect x="'+x+'" y="'+y+'" width="15" height="4" rx="2" fill="var(--roadedge)" opacity=".7"/>';
+ }
+ h+='<polygon points="'+CAMPUS.map(p=>p.join(',')).join(' ')+'" fill="var(--grass)" stroke="var(--grass)" stroke-width="28" stroke-linejoin="round"/>';
+ h+='<ellipse cx="292" cy="96" rx="44" ry="26" fill="var(--grass2)"/><ellipse cx="150" cy="200" rx="50" ry="26" fill="var(--grass2)"/><ellipse cx="345" cy="232" rx="40" ry="20" fill="var(--grass2)"/>';
+ h+='<ellipse cx="292" cy="100" rx="22" ry="11" fill="var(--water)" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><path d="M280 98 q5 -4 10 0 M295 103 q5 -4 10 0" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+ h+='<g><ellipse cx="102" cy="170" rx="36" ry="18" fill="#e9a870" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><ellipse cx="102" cy="170" rx="26" ry="10" fill="#7fcf7a"/><path d="M102 160 v20" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/><circle cx="102" cy="170" r="4" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/></g>';
+ const trees=[];let tries=0;
+ while(trees.length<85&&tries++<900){
+  const x=rnd(10,525),y=rnd(14,345);
+  if(!inPoly(x,y,CAMPUS)||polyD(x,y)<8)continue;
+  if(Math.hypot(x-292,y-98)<30||Math.hypot(x-102,y-170)<42)continue;
+  let bad=false;
+  for(const e of E){const a=N[e[0]],b=N[e[1]];if(segD(x,y,a.x,a.y,b.x,b.y)<11){bad=true;break}}
+  if(!bad)for(const b of B){const s=SIZE(b);if(Math.abs(x-b.x)<s.w/2+9&&Math.abs(y-b.y)<s.h/2+11){bad=true;break}}
+  if(!bad)trees.push([x,y,rnd(5,7.5)]);
+ }
+ trees.sort((a,b)=>a[1]-b[1]).forEach(t=>{h+='<ellipse cx="'+t[0]+'" cy="'+(t[1]+t[2]*.9)+'" rx="'+(t[2]*.9)+'" ry="'+(t[2]*.4)+'" fill="var(--shadow)"/><circle cx="'+t[0]+'" cy="'+t[1]+'" r="'+t[2]+'" fill="var(--tree)" stroke="var(--tree2)" stroke-width="1.2"/><circle cx="'+(t[0]-t[2]*.3)+'" cy="'+(t[1]-t[2]*.3)+'" r="'+(t[2]*.35)+'" fill="#fff" opacity=".25"/>'});
+ for(let i=0;i<40;i++){const x=rnd(10,525),y=rnd(14,345);if(inPoly(x,y,CAMPUS)&&polyD(x,y)>8)h+='<circle cx="'+x+'" cy="'+y+'" r="1.4" fill="'+pick(['#fff','#ffd6e2','#fff3a8'])+'"/>'}
+ h+='<g id="gRoads">';
+ E.forEach(e=>{const a=N[e[0]],b=N[e[1]];h+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="var(--roadedge)" stroke-width="9.5" stroke-linecap="round"/>'});
+ E.forEach(e=>{const a=N[e[0]],b=N[e[1]];h+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="var(--road)" stroke-width="6.5" stroke-linecap="round"/>'});
+ h+='</g><g id="gJn">';
+ Object.keys(JN).forEach(k=>{h+='<g class="jn" data-node="'+k+'"><circle cx="'+JN[k][0]+'" cy="'+JN[k][1]+'" r="9" fill="transparent"/><circle cx="'+JN[k][0]+'" cy="'+JN[k][1]+'" r="2.6" fill="var(--roadedge)"/></g>'});
+ h+='</g><g id="gRoute"></g><g id="gCoins"></g><g id="gBld">';
+ B.slice().sort((a,b)=>a.y-b.y).forEach(b=>{h+=buildingSVG(b)});
+ h+='</g><g id="gRings"></g><g id="pet"><g class="petflip"><g class="hop"></g></g></g><g id="me" class="idle"></g><g id="tip" style="display:none;pointer-events:none"><rect rx="7" ry="7" fill="var(--ink)"/><text font-family="Nunito,Noto Sans KR,sans-serif" font-weight="800" font-size="9" fill="var(--bg)"></text></g>';
+ $('#map').innerHTML=h;
+}
+
+/* ---------- Nhân vật chạy trên bản đồ ---------- */
+const SPEED=78;
+const w={from:bi(1),to:bi(1),t:0,queue:[],face:1,x:N[bi(1)].x,y:N[bi(1)].y};
+let trail=[],pet={x:w.x-10,y:w.y,face:1,on:false};
+function setAvatar(){
+ $('#me').innerHTML='<ellipse cx="0" cy="0" rx="9" ry="3" fill="var(--shadow)"/><g class="flip"><g class="hop"><g transform="translate(-13,-25.5) scale(.26)">'+critter(S.animal,myOpts())+'</g></g></g>';
+ $('#meface').innerHTML=cSVG(S.animal,myOpts());
+ setPet();
+}
+function setPet(){
+ const k=S.eq.pet,g=$('#pet');
+ pet.on=k!=='none';g.style.display=pet.on?'':'none';
+ if(pet.on){g.querySelector('.hop').innerHTML='<ellipse cx="0" cy="0" rx="6" ry="2" fill="var(--shadow)"/><g transform="translate(-8.5,-16.5) scale(.17)">'+critter(k,{d:2})+'</g>'}
+}
+function pos(){const a=N[w.from],b=N[w.to];w.x=a.x+(b.x-a.x)*w.t;w.y=a.y+(b.y-a.y)*w.t}
+const moving=()=>w.from!==w.to;
+function routeTo(target){
+ if(!moving()){
+  if(w.from===target){arrive(target);return}
+  w.queue=pathIdx(w.from,target).slice(1);w.to=w.queue.shift();w.t=0;return;
+ }
+ const len=hyp(N[w.from],N[w.to]);
+ const viaTo=(1-w.t)*len+D[w.to][target],viaFrom=w.t*len+D[w.from][target];
+ if(viaFrom<viaTo){const f=w.from;w.from=w.to;w.to=f;w.t=1-w.t}
+ w.queue=pathIdx(w.to,target).slice(1);
+}
+let last=0,stepAcc=0;
+function tick(ts){
+ const dt=Math.min(.05,((ts-last)/1000)||0);last=ts;
+ if(moving()){
+  const a=N[w.from],b=N[w.to],len=hyp(a,b)||1,step=SPEED*dt;
+  w.t+=step/len;
+  if(S.active&&S.active.kind==='errand')S.active.walked+=step;
+  if(b.x!==a.x)w.face=b.x>a.x?1:-1;
+  stepAcc+=dt;if(stepAcc>.36){stepAcc=0;SFX.step()}
+  if(w.t>=1){
+   w.t=0;w.from=w.to;
+   if(w.queue.length)w.to=w.queue.shift();
+   else{pos();$('#me').setAttribute('class','idle');draw();arrive(w.from);requestAnimationFrame(tick);return}
+  }
+  pos();
+  $('#me').setAttribute('class','walking');
+  const lt=trail[trail.length-1];
+  if(!lt||Math.hypot(lt.x-w.x,lt.y-w.y)>2.5){trail.push({x:w.x,y:w.y});if(trail.length>40)trail.shift()}
+  checkCoins();
+ }
+ draw();
+ requestAnimationFrame(tick);
+}
+function draw(){
+ const me=$('#me');
+ me.setAttribute('transform','translate('+w.x.toFixed(2)+','+w.y.toFixed(2)+')');
+ const f=me.querySelector('.flip');if(f)f.setAttribute('transform','scale('+w.face+',1)');
+ if(pet.on){
+  const tg=trail.length>5?trail[trail.length-6]:{x:w.x-14,y:w.y+1};
+  const tx=moving()?tg.x:w.x-14*w.face,ty=moving()?tg.y:w.y+1;
+  pet.x+=(tx-pet.x)*.14;pet.y+=(ty-pet.y)*.14;
+  if(Math.abs(tx-pet.x)>.6)pet.face=tx>pet.x?1:-1;
+  const pg=$('#pet');pg.setAttribute('transform','translate('+pet.x.toFixed(2)+','+pet.y.toFixed(2)+')');
+  pg.querySelector('.petflip').setAttribute('transform','scale('+pet.face+',1)');
+  pg.setAttribute('class',moving()?'walking':'idle');
+ }
+}
+
+/* ---------- Xu ---------- */
+const coins=[];
+function spawnCoin(){
+ const e=pick(E),a=N[e[0]],b=N[e[1]],t=rnd(.25,.75);
+ const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+ if(coins.some(c=>Math.hypot(c.x-x,c.y-y)<18)||B.some(q=>Math.hypot(q.x-x,q.y-y)<16))return spawnCoin();
+ const g=document.createElementNS(NS,'g');g.setAttribute('class','coin');g.setAttribute('transform','translate('+x+','+(y-3)+')');
+ g.innerHTML='<g class="spin"><circle r="5" fill="#ffc531" stroke="#8a5a00" stroke-width="1.4"/><path d="M0 -2.8 L.9 -.8 L3 -.6 L1.4 .8 L1.8 2.9 L0 1.8 L-1.8 2.9 L-1.4 .8 L-3 -.6 L-.9 -.8Z" fill="#fff4bf"/></g>';
+ $('#gCoins').appendChild(g);coins.push({x,y,g});
+}
+function checkCoins(){
+ for(let i=coins.length-1;i>=0;i--){
+  const c=coins[i];
+  if(Math.hypot(c.x-w.x,c.y-w.y)<10){
+   c.g.remove();coins.splice(i,1);S.coins++;addPoints(2);SFX.coin();toast(T('coinT'));
+   setTimeout(spawnCoin,2500);
+  }
+ }
+}
+
+/* ---------- Điểm, cấp ---------- */
+function gain(p){const b=lvl();S.earned+=p;S.wallet=Math.max(0,S.wallet+p);return lvl()>b}
+function addPoints(p){
+ const up=p>0?gain(p):(S.wallet=Math.max(0,S.wallet+p),false);
+ if(up){toast(T('lvUp',lvl()));SFX.win();burst()}
+ renderStats();save();
+}
+function renderStats(){
+ $('#sPts').textContent=S.wallet;$('#sLv').textContent=lvl();
+ $('#sLvBar').style.width=(S.earned%100)+'%';
+ $('#sStamp').textContent=S.visited.size+'/27';
+ checkBadges();
+}
+
+/* ---------- Thông báo, hiệu ứng ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function burst(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const fx=$('#fx'),cols=['#ff6b5e','#ffc531','#2fb5a3','#6ec1f0','#ff95b0','#8bd35c'];
+ for(let i=0;i<34;i++){const d=document.createElement('i');d.style.left=rnd(5,95)+'vw';d.style.background=pick(cols);d.style.animationDelay=rnd(0,.5)+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2300)}
+}
+let lastNpc=null;
+function npcSay(b,text,quiet){
+ const r=resident(b.id);lastNpc=b;
+ $('#npcFace').innerHTML=cSVG(r.kind,{d:b.id%4});
+ $('#npcText').innerHTML='<b>'+esc(rname(r))+' · '+T('noN',b.id)+'</b><br>'+(text||defaultHi(b));
+ if(!quiet)SFX.voice(r.kind);
+ if(!text){
+  const st=questState(b.id);
+  if(st==='open'){$('#npcText').insertAdjacentHTML('beforeend','<div style="margin-top:6px"><button class="btn sm" id="npcGo">'+T('qStart',rname(r))+'</button></div>');$('#npcGo').onclick=()=>startQuest(b.id)}
+  else if(st==='locked')$('#npcText').insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:4px">'+T('qLocked')+'</div>');
+ }
+}
+function defaultHi(b){
+ const li=LI();
+ const head=[
+  'Chào bạn! Mình trông coi <span class="kr">'+b.kr+'</span> ('+b.vn+'). ',
+  'Hi! I look after <span class="kr">'+b.kr+'</span> ('+b.en+'). ',
+  '안녕! 나는 <span class="kr">'+b.kr+'</span>('+b.en+')을(를) 지켜요. '
+ ][li];
+ return head+esc(cl(b));
+}
+function openDlg(html){const o=$('#overlay');$('#dlg').innerHTML=html;o.hidden=false;const f=$('#dlg').querySelector('button,input');if(f)f.focus();return $('#dlg')}
+function closeDlg(){$('#overlay').hidden=true;$('#dlg').innerHTML=''}
+
+/* ---------- Tiêu điểm trên bản đồ ---------- */
+function showRoute(idx,ms,cls){
+ const g=$('#gRoute');
+ g.innerHTML='<polyline class="route '+(cls||'')+'" points="'+idx.map(i=>N[i].x+','+N[i].y).join(' ')+'"/>';
+ if(ms)setTimeout(()=>{g.innerHTML=''},ms);
+}
+function renderRings(){
+ const g=$('#gRings');let h='';const m=S.active;
+ const ring=(id,cls)=>{const b=BY[id];const s=SIZE(b);return '<g transform="translate('+b.x+','+b.y+')"><circle class="ring '+(cls||'')+'" r="'+(Math.max(s.w,s.h)/2+8)+'"/><g class="flag" transform="translate(0,'+(-s.h/2-14)+')"><path d="M0 0 v-13" stroke="'+STROKE+'" stroke-width="1.6"/><path d="M0 -13 h10 l-3 3.5 l3 3.5 h-10Z" fill="#e5533f" stroke="'+STROKE+'" stroke-width="1.2" stroke-linejoin="round"/></g></g>'};
+ if(m){
+  if(m.kind==='find'){if(m.hint)h+=ring(m.t[0])}
+  else if(m.kind==='errand'){m.t.forEach(id=>{if(!m.vis.has(id))h+=ring(id)})}
+  else h+=ring(m.t[0]);
+ }
+ CHAIN.forEach(id=>{const st=questState(id);if(st==='done'||st==='none')return;const b=BY[id],s=SIZE(b),x=b.x+s.w/2+1,y=b.y-s.h/2-9;
+  if(st==='open')h+='<g transform="translate('+x+','+y+')"><circle class="mk" r="6.6" fill="#e5533f" stroke="#fff" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10" fill="#fff">!</text></g>';
+  else h+='<g transform="translate('+x+','+y+')"><circle r="6" fill="#8d8499" stroke="#fff" stroke-width="1.4"/><path d="M-2.300 -.4v-1.700a2.300 2.300 0 0 1 4.600 0v1.700" fill="none" stroke="#fff" stroke-width="1.200"/><rect x="-3" y="-.5" width="6" height="4.200" rx="1" fill="#fff"/></g>';
+ });
+ g.innerHTML=h+(g._ping||'');
+ $('#map').querySelectorAll('.bld').forEach(el=>{const id=+el.dataset.node.slice(1);el.classList.toggle('visited',S.visited.has(id));el.classList.toggle('qrd',S.qr.has(id))});
+}
+function ping(id){
+ const b=BY[id],s=SIZE(b),g=$('#gRings');
+ g._ping='<circle class="ring ping" cx="'+b.x+'" cy="'+b.y+'" r="'+(Math.max(s.w,s.h)/2+9)+'"/>';
+ renderRings();clearTimeout(ping.t);ping.t=setTimeout(()=>{g._ping='';renderRings()},2600);
+}
+function showTip(idx,dist){
+ const t=$('#tip'),n_=N[idx],txt=t.querySelector('text'),rc=t.querySelector('rect');
+ const name=n_.b?(n_.b.id+'. '+bn(n_.b)):['Ngã rẽ','Junction','갈림길'][LI()];
+ txt.textContent=name+(dist>0?' · '+M(dist)+' m':'');
+ t.style.display='';txt.setAttribute('x',8);txt.setAttribute('y',13);
+ const bb=txt.getBBox();rc.setAttribute('width',bb.width+16);rc.setAttribute('height',19);
+ const hh=n_.b?SIZE(n_.b).h/2+22:20;
+ let x=Math.max(4,Math.min(535-bb.width-20,n_.x-(bb.width+16)/2)),y=Math.max(12,n_.y-hh-6);
+ t.setAttribute('transform','translate('+x+','+y+')');
+}
+const hideTip=()=>{$('#tip').style.display='none'};
+
+/* ---------- Nhiệm vụ ---------- */
+const ICON={
+ goto:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3.5 8l8.5 6 8.5-6"/>',
+ find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+ quiz:'<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.5.2-.6.6-.6 1.1"/><path d="M12 14.6v.1"/>',
+ errand:'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.2 17c5 0 3-6 7.6-9.2" stroke-dasharray="2 3"/>',
+ sport:'<circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5"/>'
+};
+const ICOBG={goto:'#cfeafc',find:'#ffe9a6',quiz:'#c4efe7',errand:'#ffd3cc',sport:'#d6efb8'};
+const ic=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>';
+const star=(on,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="'+(on?'#ffc531':'none')+'" stroke="'+(on?'#8a5a00':'var(--muted)')+'" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function mTitle(m){
+ if(m.kind==='goto')return T('gT',bn(BY[m.t[0]]));
+ if(m.kind==='find')return T('fT');
+ if(m.kind==='quiz')return T('qT',bn(BY[m.t[0]]));
+ if(m.kind==='errand')return T('eT',m.t.length);
+ return T('sT');
+}
+function mDesc(m){
+ if(m.kind==='goto')return T('gD',rname(resident(m.t[0])),m.t[0]);
+ if(m.kind==='find')return T('fD',cl(BY[m.t[0]]));
+ if(m.kind==='quiz')return T('qD',m.t[0],rname(resident(m.t[0])));
+ if(m.kind==='errand')return T('eD',m.t.map(i=>T('noN',i)).join(', '));
+ return T('sD');
+}
+function usedTargets(){return S.slots.flatMap(m=>m.t)}
+function newMission(kind){
+ const here=moving()?-1:(N[w.from].b?N[w.from].b.id:-1);
+ const used=usedTargets();
+ const free=B.filter(b=>b.id!==here&&!used.includes(b.id));
+ const kinds=['goto','find','quiz','errand','sport'];
+ if(!kind){
+  const have=S.slots.map(m=>m.kind);
+  const opts=kinds.filter(k=>!have.includes(k)||k==='goto'||k==='quiz');
+  kind=pick(opts.length?opts:kinds);
+ }
+ const id=Date.now()+Math.random();
+ if(kind==='sport')return {id,kind,t:[25],reward:30};
+ if(kind==='errand'){
+  const k=lvl()>=3?4:3;
+  const t=sample(free.filter(b=>b.id!==25),k).map(b=>b.id);
+  return {id,kind,t,vis:new Set(),walked:0,reward:15};
+ }
+ const b=pick(free);
+ if(kind==='goto')return {id,kind,t:[b.id],reward:15};
+ if(kind==='find')return {id,kind,t:[b.id],reward:25,wrong:0,hint:false};
+ return {id,kind:'quiz',t:[b.id],reward:20};
+}
+function initSlots(){S.slots=[];['goto','find','quiz','errand'].forEach(k=>S.slots.push(newMission(k)))}
+function accept(i){
+ if(moving()){toast(T('wait'));return}
+ const m=S.slots[i];
+ if(m.kind==='errand'){m.vis=new Set();m.walked=0;m.startNode=w.from;
+  const here=N[w.from].b;if(here&&m.t.includes(here.id))m.vis.add(here.id)}
+ S.active=m;SFX.tap();
+ renderAll();toast(T('accepted',mTitle(m)));
+}
+function drop(){S.active=null;renderAll()}
+function useHint(){
+ const m=S.active;if(!m||m.kind!=='find'||m.hint)return;
+ m.hint=true;addPoints(-5);renderAll();toast(T('hintUsed'));
+}
+function renderBar(){
+ const m=S.active,el=$('#mbar');
+ if(!m){el.innerHTML='<div class="mt"><b>'+T('noM')+'</b><span>'+T('noMd')+'</span></div>';return}
+ let extra='';
+ if(m.kind==='errand')extra='<div class="chips">'+m.t.map(id=>'<span class="chip '+(m.vis.has(id)?'ok':'')+'"><em>'+id+'</em>'+esc(bn(BY[id]))+'</span>').join('')+'</div>';
+ el.innerHTML='<div class="mt"><b>'+esc(mTitle(m))+'</b><span>'+esc(mDesc(m))+'</span>'+extra+'</div>'+
+  (m.kind==='find'&&!m.hint?'<button class="btn sm" id="bHint">'+T('hintB')+'</button>':'')+
+  '<button class="btn ghost sm" id="bDrop">'+T('drop')+'</button>';
+ const h=$('#bHint');if(h)h.onclick=useHint;$('#bDrop').onclick=drop;
+}
+function renderBoard_(){
+ const p=$('#p1');
+ p.innerHTML='<p class="hint">'+T('boardH')+'</p>'+
+ S.slots.map((m,i)=>'<div class="mcard '+(S.active===m?'active':'')+'"><div class="mico" style="background:'+ICOBG[m.kind]+'">'+ic(m.kind)+'</div><div><h3>'+esc(mTitle(m))+'</h3><p>'+esc(mDesc(m))+'</p><span class="rew">'+(m.kind==='errand'?T('rewE'):T('rew',m.reward))+'</span></div>'+
+ (S.active===m?'<span class="rew">'+T('doing')+'</span>':'<button class="btn sm" data-acc="'+i+'">'+T('acc')+'</button>')+'</div>').join('');
+ p.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>accept(+b.dataset.acc));
+}
+function complete(m,extra){
+ extra=extra||{};
+ const reward=extra.reward!=null?extra.reward:m.reward;
+ const i=S.slots.indexOf(m);
+ S.active=null;S.done++;
+ if(i>=0)S.slots[i]=newMission(Math.random()<.2?'sport':m.kind);
+ if(S.slots.filter(x=>x.kind==='sport').length>1){const j=S.slots.findIndex((x,k)=>x.kind==='sport'&&k!==i);if(j>=0)S.slots[j]=newMission('goto')}
+ const up=gain(reward);
+ const won=S.visited.size===27&&!S.won;if(won)S.won=true;
+ save();renderAll();burst();SFX.win();
+ let body='<h2>'+T('done')+'</h2><p><b>'+esc(mTitle(m))+'</b></p>';
+ if(extra.stars)body+='<div class="stars">'+[1,2,3].map(s=>star(s<=extra.stars,38)).join('')+'</div>';
+ if(extra.note)body+='<p>'+esc(extra.note)+'</p>';
+ body+='<p style="font-family:var(--display);font-size:28px;font-weight:800;color:var(--teal)">'+T('ptsEarn',reward)+'</p>';
+ if(up)body+='<p><b>'+T('lvDlg',lvl())+'</b>'+(lvl()===3?T('lv3'):'')+'</p>';
+ if(won)body+='<p><b>'+T('won')+'</b></p>';
+ body+='<div class="row" style="justify-content:flex-end"><button class="btn" id="okc">'+T('cont')+'</button></div>';
+ openDlg(body);$('#okc').onclick=closeDlg;
+}
+
+/* ---------- Đến nơi ---------- */
+function arrive(idx){
+ const b=N[idx].b;if(!b)return;
+ hideTip();
+ if(!S.visited.has(b.id)){
+  S.visited.add(b.id);gain(3);save();renderStats();renderRings();renderPass();
+  SFX.stamp();toast(T('stampT',b.id));
+ }
+ npcSay(b);
+ const m=S.active;if(!m)return;
+ if(m.kind==='goto'&&b.id===m.t[0]){complete(m,{note:T('letter',rname(resident(b.id)))});return}
+ if(m.kind==='find'){
+  if(b.id===m.t[0]){const r=Math.max(5,25-m.wrong*5);complete(m,{reward:r,note:T('rightB',bn(b),m.wrong)})}
+  else{m.wrong++;npcSay(b,T('wrongB',bn(b)),true);SFX.bad()}
+  return;
+ }
+ if(m.kind==='quiz'&&b.id===m.t[0]){quizFlow(b,[makeQuestion(b)],{reward:20,onDone:(rw,f)=>complete(m,{reward:rw,note:f?T('first'):''})});return}
+ if(m.kind==='sport'&&b.id===25){sportGame(note=>complete(m,{note}));return}
+ if(m.kind==='errand'&&m.t.includes(b.id)&&!m.vis.has(b.id)){
+  m.vis.add(b.id);renderBar();
+  if(m.vis.size===m.t.length){
+   let best=Infinity;
+   (function perm(rest,cur,acc){
+    if(!rest.length){best=Math.min(best,acc);return}
+    rest.forEach((id,i)=>perm(rest.filter((_,j)=>j!==i),bi(id),acc+D[cur][bi(id)]));
+   })(m.t,m.startNode,0);
+   const ratio=m.walked/best,stars=ratio<=1.04?3:ratio<=1.35?2:1;
+   complete(m,{reward:15+stars*10,stars,note:T('errN',M(m.walked),M(best))});
+  }else toast(T('left',m.t.length-m.vis.size));
+ }
+}
+
+/* ---------- Câu hỏi ---------- */
+function opts4(correct,pool,fmt){
+ const wrong=sample(pool.filter(x=>x!==correct),3);
+ return shuffle([correct].concat(wrong)).map(v=>({label:fmt(v),ok:v===correct}));
+}
+function makeQuestion(b){
+ const qs=[];
+ qs.push(()=>({text:T('qTrans',b.kr),opts:opts4(b.id,B.map(x=>x.id),id=>alt(BY[id])),explain:T('qTransE',b.kr,alt(b))}));
+ qs.push(()=>({text:T('qNum',bn(b)),opts:opts4(b.id,B.map(x=>x.id),id=>T('qNumO',id)),explain:T('qNumE',bn(b),b.id)}));
+ qs.push(()=>({text:T('qClue',cl(b)),opts:opts4(b.id,B.map(x=>x.id),id=>bn(BY[id])),explain:T('qClueE',bn(b),b.id)}));
+ qs.push(()=>{
+  const sorted=B.filter(x=>x.id!==b.id).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y));
+  const c=sorted[0];
+  return {text:T('qNear',bn(b)),opts:opts4(c.id,[c.id].concat(sorted.slice(8).map(x=>x.id)),id=>T('qNumO',id)+' · '+bn(BY[id])),explain:T('qNearE',c.id,bn(c),M(Math.hypot(c.x-b.x,c.y-b.y)))};
+ });
+ qs.push(()=>{
+  const ds=B.filter(d=>{if(d.id===b.id)return false;const p=pathIdx(bi(b.id),bi(d.id));return p.slice(1,-1).some(i=>N[i].b)});
+  if(!ds.length)return null;
+  const d=pick(ds),p=pathIdx(bi(b.id),bi(d.id)),mid=p.slice(1,-1).filter(i=>N[i].b).map(i=>N[i].b.id);
+  const c=pick(mid);
+  const pool=B.filter(x=>x.id!==b.id&&x.id!==d.id&&!mid.includes(x.id)).map(x=>x.id);
+  return {text:T('qPath',bn(b),bn(d)),opts:opts4(c,[c].concat(sample(pool,6)),id=>T('qNumO',id)+' · '+bn(BY[id])),path:p,
+   explain:T('qPathE',p.filter(i=>N[i].b).map(i=>N[i].b.id).join(' → '),M(D[p[0]][p[p.length-1]]))};
+ });
+ const kiNum=B.filter(x=>x.kr.includes('기념관'));
+ const facts=[{k:1,a:2},{k:2,a:2},{k:3,a:2},{k:4,a:27},{k:5,a:kiNum.length}];
+ qs.push(()=>{
+  const f=pick(facts);const pool=[f.a-2,f.a-1,f.a+1,f.a+2,f.a+3].filter(x=>x>0);
+  const e=f.k===5?T('f5e',kiNum.map(x=>x.id).join(', ')):T('f'+f.k+'e');
+  return {text:T('f'+f.k),opts:opts4(f.a,[f.a].concat(pool),String),explain:e};
+ });
+ for(let g=0;g<10;g++){const q=pick(qs)();if(q)return q}
+ return qs[0]();
+}
+function askQuiz(b,m){
+ const q=makeQuestion(b),r=resident(b.id);let tries=0;
+ const d=openDlg('<div class="npcrow"><div class="npcface">'+cSVG(r.kind)+'</div><div class="bubble"><b>'+esc(rname(r))+'</b><br>'+q.text+'</div></div>'+
+  '<div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+esc(o.label)+'</button>').join('')+'</div><p class="fb" id="fb" aria-live="polite"></p>'+
+  '<div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="qx">'+T('later')+'</button></div>');
+ SFX.voice(r.kind);
+ if(q.path)showRoute(q.path,0,'hov');
+ $('#qx').onclick=()=>{$('#gRoute').innerHTML='';closeDlg()};
+ d.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+  const o=q.opts[+btn.dataset.i];
+  if(o.ok){
+   d.querySelectorAll('.opt').forEach(x=>x.disabled=true);btn.classList.add('good');SFX.good();
+   const rw=tries===0?20:10;
+   $('#fb').innerHTML=T('right')+q.explain;
+   $('#qx').outerHTML='<button class="btn" id="qn">'+T('getPts',rw)+'</button>';
+   if(q.path)showRoute(q.path,0);
+   $('#qn').focus();
+   $('#qn').onclick=()=>{$('#gRoute').innerHTML='';complete(m,{reward:rw,note:tries?T('nth',tries+1):T('first')})};
+  }else{tries++;btn.classList.add('bad');btn.disabled=true;$('#fb').textContent=T('again');SFX.bad()}
+ });
+}
+
+/* ---------- Mini-game chạy bộ ---------- */
+function sportGame(onWin){
+ const GOAL=25,TIME=8000;let n_=0,started=0,done=false,timer;
+ const d=openDlg('<h2>'+T('runT')+'</h2><p>'+T('runP',GOAL)+'</p>'+
+  '<div class="npcrow" style="justify-content:center"><div class="npcface" style="width:84px;height:84px">'+cSVG(S.animal,myOpts())+'</div></div>'+
+  '<div class="meter" aria-hidden="true"><i id="mt"></i></div><p class="fb" id="fb" aria-live="polite">'+T('ready')+'</p>'+
+  '<button class="btn big" id="run">'+T('runB')+'</button><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="sx">'+T('later')+'</button></div>');
+ const press=()=>{
+  if(done)return;
+  if(!started){started=performance.now();timer=setTimeout(finish,TIME)}
+  n_++;SFX.tap();$('#mt').style.width=Math.min(100,n_/GOAL*100)+'%';
+  $('#fb').textContent=T('ran',n_,GOAL);
+  if(n_>=GOAL)finish();
+ };
+ function finish(){
+  if(done)return;done=true;clearTimeout(timer);document.removeEventListener('keydown',key);
+  if(n_>=GOAL){const s=((performance.now()-started)/1000).toFixed(1);onWin(T('runNote',s))}
+  else{
+   $('#fb').textContent=T('timeUp',n_,GOAL);SFX.bad();
+   $('#run').textContent=T('retry');$('#run').onclick=()=>{closeDlg();sportGame(onWin)};
+  }
+ }
+ const key=e=>{if(e.code==='Space'){e.preventDefault();press()}};
+ document.addEventListener('keydown',key);
+ $('#run').onclick=press;
+ $('#sx').onclick=()=>{done=true;clearTimeout(timer);document.removeEventListener('keydown',key);closeDlg()};
+}
+
+/* ---------- Mã QR check-in ---------- */
+function codeFor(id){let h=(id*2654435761)%4294967296;h=((h^(h>>>13))*1274126177)%4294967296;return (h>>>0).toString(36).slice(0,4)}
+const linkFor=id=>BASE+'#qr-'+id+'-'+codeFor(id);
+function qrSvg(text){
+ if(typeof qrcode==='undefined')return '';
+ try{
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  const c=q.getModuleCount(),m=2;let p='';
+  for(let r=0;r<c;r++)for(let k=0;k<c;k++)if(q.isDark(r,k))p+='M'+(k+m)+' '+(r+m)+'h1v1h-1z';
+  return '<svg viewBox="0 0 '+(c+m*2)+' '+(c+m*2)+'" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#1d1a2b"/></svg>';
+ }catch(e){return ''}
+}
+function checkHash(){
+ if(startShown)return false;
+ const m=/^#qr-(\d+)-([a-z0-9]+)$/.exec(location.hash);if(!m)return false;
+ const id=+m[1];
+ if(!BY[id]||codeFor(id)!==m[2]){toast(T('qrBad'));return true}
+ w.from=w.to=bi(id);w.t=0;w.queue=[];pos();trail=[];pet.x=w.x-12;pet.y=w.y;
+ if(!S.qr.has(id)){S.qr.add(id);gain(10);save();renderStats();renderPass();toast(T('qrOk',id));burst()}
+ renderRings();draw();arrive(bi(id));if($('#overlay').hidden)startQuest(id);return true;
+}
+
+/* ---------- Chi tiết tòa nhà ---------- */
+function detail(id){
+ const b=BY[id],r=resident(id);
+ const d=openDlg('<h2>'+id+'. '+esc(bn(b))+'</h2>'+
+  '<div class="photo" id="photo"><img alt="" src="photos/b'+id+'.jpg"><div class="ph"><div class="npcface" style="width:72px;height:72px">'+cSVG(r.kind)+'</div><span>'+T('noPhoto')+'</span></div></div>'+
+  '<div class="names"><span><em>VI</em>'+esc(b.vn)+'</span><span><em>EN</em>'+esc(b.en)+'</span><span><em>KO</em><span class="kr">'+esc(b.kr)+'</span></span></div>'+
+  '<p>'+esc(cl(b))+'</p>'+
+  '<div class="qrbox"><div class="qr">'+qrSvg(linkFor(id))+'</div><div><b>'+T('qrH')+'</b><p class="hint">'+T('qrP')+'</p><input class="search" id="lk" readonly value="'+linkFor(id)+'" aria-label="Link"><button class="btn ghost sm" id="cp" style="margin-top:6px">'+T('copy')+'</button></div></div>'+
+  '<div class="row"><button class="btn ghost sm" id="dm">'+T('onMap')+'</button><button class="btn ghost sm" id="dx">'+T('close')+'</button><button class="btn" id="dg">'+T('go')+'</button></div>');
+ const img=d.querySelector('img');
+ img.addEventListener('load',()=>$('#photo').classList.add('has'));
+ img.addEventListener('error',()=>img.remove());
+ $('#dx').onclick=closeDlg;
+ $('#dm').onclick=()=>{closeDlg();ping(id)};
+ $('#dg').onclick=()=>{closeDlg();routeTo(bi(id))};
+ $('#lk').onfocus=e=>e.target.select();
+ $('#cp').onclick=()=>{
+  const inp=$('#lk');inp.select();
+  try{navigator.clipboard.writeText(inp.value).then(()=>toast(T('copied')),()=>{})}catch(e){}
+ };
+}
+
+/* ---------- Danh bạ, hộ chiếu, tủ đồ ---------- */
+function renderLegend(){
+ const q=$('#q').value.trim().toLowerCase();
+ const list=B.filter(b=>!q||(''+b.id)===q||[b.vn,b.en,...b.c].some(s=>s.toLowerCase().includes(q))||b.kr.includes(q));
+ $('#leg').innerHTML=list.length?list.map(b=>'<li data-id="'+b.id+'"><span class="num">'+b.id+'</span><div><b>'+esc(bn(b))+'</b><span class="kr">'+esc(sub(b))+'</span></div><button class="btn ghost sm" data-go="'+b.id+'">'+T('go')+'</button></li>').join(''):'<li style="cursor:default">'+T('noRes')+'</li>';
+ $('#leg').querySelectorAll('li[data-id]').forEach(li=>li.onclick=e=>{
+  const id=+li.dataset.id;
+  if(e.target.closest('[data-go]')){routeTo(bi(id));return}
+  ping(id);detail(id);
+ });
+}
+function renderPass(){
+ $('#pgrid').innerHTML=B.map(b=>{const r=resident(b.id),got=S.visited.has(b.id),q=S.qr.has(b.id);return '<div class="stampc '+(got?'got':'')+(q?' gold':'')+'" data-id="'+b.id+'">'+cSVG(r.kind)+'<span class="n">'+b.id+(q?' <i class="qb">QR</i>':'')+'</span><span>'+(got?esc(bn(b)):T('notYet'))+'</span></div>'}).join('');
+ $('#pgrid').querySelectorAll('.stampc').forEach(c=>c.onclick=()=>detail(+c.dataset.id));
+}
+const SHOP=[
+ {id:'hat:none',cat:'hat',price:0},{id:'hat:cap',cat:'hat',price:30},{id:'hat:bow',cat:'hat',price:30},{id:'hat:flower',cat:'hat',price:25},{id:'hat:crown',cat:'hat',price:80},
+ {id:'glasses:none',cat:'glasses',price:0},{id:'glasses:round',cat:'glasses',price:25},{id:'glasses:sun',cat:'glasses',price:40},
+ {id:'scarf:#e5533f',cat:'scarf',price:0},{id:'scarf:#3f8fe5',cat:'scarf',price:10},{id:'scarf:#f2b61f',cat:'scarf',price:10},{id:'scarf:#2fb58c',cat:'scarf',price:10},{id:'scarf:#d96bb3',cat:'scarf',price:10},
+ {id:'pet:none',cat:'pet',price:0}
+].concat(KINDS.map(k=>({id:'pet:'+k,cat:'pet',price:40})));
+function itemName(id){
+ if(id.endsWith(':none'))return T('none');
+ if(id.startsWith('pet:'))return KN(id.slice(4));
+ return L.item[id][LI()];
+}
+function renderWardrobe(){
+ const secs=[['hat','wHat'],['glasses','wGl'],['scarf','wSc'],['pet','wPet']];
+ $('#p4').innerHTML='<p class="hint">'+T('wH')+'</p>'+secs.map(([cat,lab])=>
+  '<div><h4 class="sec">'+T(lab)+'</h4><div class="wgrid">'+SHOP.filter(s=>s.cat===cat).map(s=>{
+   const val=s.id.slice(cat.length+1),own=s.price===0||S.own.has(s.id),on=S.eq[cat]===val;
+   let pv;
+   if(cat==='pet')pv=val==='none'?'<div class="nopv">–</div>':cSVG(val);
+   else{const o=Object.assign({},myOpts());if(cat==='scarf')o.scarf=val;else o[cat]=val==='none'?null:val;pv=cSVG(S.animal,o)}
+   return '<button class="witem'+(on?' on':'')+'" data-w="'+s.id+'" aria-pressed="'+on+'">'+pv+'<span class="wn">'+esc(itemName(s.id))+'</span><span class="wp">'+(on?T('wOn'):own?T('wOwn'):s.price+' '+['điểm','pts','점'][LI()])+'</span></button>';
+  }).join('')+'</div></div>').join('');
+ $('#p4').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+  const s=SHOP.find(x=>x.id===b.dataset.w),cat=s.cat,val=s.id.slice(cat.length+1);
+  if(!(s.price===0||S.own.has(s.id))){
+   if(S.wallet<s.price){toast(T('wNo'));SFX.bad();return}
+   S.wallet-=s.price;S.own.add(s.id);toast(T('wBuy',s.price));SFX.stamp();
+  }else SFX.tap();
+  S.eq[cat]=val;save();setAvatar();renderStats();renderWardrobe();
+ });
+}
+function renderAll(){renderBar();renderBoard_();renderRings();renderStats();renderPass();renderWardrobe();renderJourney();renderBoard()}
+
+/* ---------- Ngôn ngữ, âm thanh: giao diện ---------- */
+const SPK='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>';
+const SPKX='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+const NOTE='<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>';
+function setTools(){
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+ const mk=(p,x)=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+(x?'<path d="M3 3l18 18" stroke="var(--accent)"/>':'')+'</svg>';
+ $('#bSfx').innerHTML=mk(S.sfx?SPK:SPKX);$('#bSfx').setAttribute('aria-pressed',S.sfx);
+ $('#bMus').innerHTML=mk(NOTE,!S.music);$('#bMus').setAttribute('aria-pressed',S.music);
+ $('#bSfx').title=$('#bSfx').ariaLabel=T('sfxT');$('#bMus').title=$('#bMus').ariaLabel=T('musT');
+}
+function applyLang(){
+ document.documentElement.lang=S.lang;
+ $('#hello').textContent=T('sub',S.name||T('defName'));
+ $('#lblPts').textContent=T('pts');$('#lblLv').textContent=T('lv');$('#lblSt').textContent=T('stamps');
+ $('#stTag').textContent=T('stTag');$('#stNameLbl').textContent=T('yourName');$('#stPickLbl').textContent=T('stPick');$('#stGo').textContent=T('stStart');$('#stName').placeholder=T('defName');renderStartMascots();
+ $('#t5').textContent=T('tJ');$('#t6').textContent=T('tB');
+ $('#t1').textContent=T('tM');$('#t2').textContent=T('tL');$('#t3').textContent=T('tP');$('#t4').textContent=T('tW');
+ $('#q').placeholder=T('searchPh');$('#passH').textContent=T('passH');
+ $('#map').setAttribute('aria-label',T('mapAria'));
+ $('#meface').title=$('#meface').ariaLabel=T('change');
+ $('#map').querySelectorAll('.bld').forEach(el=>{const b=BY[+el.dataset.node.slice(1)];el.setAttribute('aria-label',b.id+', '+bn(b))});
+ setTools();renderAll();renderLegend();if(lastNpc)npcSay(lastNpc,null,true);
+}
+
+/* ---------- Chọn nhân vật ---------- */
+function welcome(first){
+ let sel=S.animal;
+ const d=openDlg('<h2>'+(first?T('welcome'):T('change'))+'</h2><p>'+T('welcomeP')+'</p>'+
+  '<div class="pick">'+KINDS.map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===sel)+'">'+cSVG(k,myOpts())+KN(k)+'</button>').join('')+'</div>'+
+  '<label class="field">'+T('yourName')+'<input id="nm" maxlength="16" value="'+esc(S.name)+'" placeholder="'+esc(T('defName'))+'"></label>'+
+  '<div class="row"><button class="btn ghost sm" id="rs">'+T('reset')+'</button><button class="btn" id="go">'+(first?T('enter'):T('saveB'))+'</button></div>');
+ d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;d.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.voice(sel)});
+ let armed=false;
+ $('#rs').onclick=()=>{
+  if(!armed){armed=true;$('#rs').textContent=T('reset2');return}
+  S.earned=0;S.wallet=0;S.visited=new Set();S.qr=new Set();S.done=0;S.coins=0;S.won=false;S.own=new Set();S.eq=Object.assign({},DEF_EQ);S.chain=new Set();S.badges=new Set();S.items=new Set();
+  initSlots();S.active=null;save();setAvatar();renderAll();closeDlg();toast(T('resetOk'));
+ };
+ $('#go').onclick=()=>{S.animal=sel;S.name=($('#nm').value.trim()||T('defName')).slice(0,16);S.saved=true;save();setAvatar();applyLang();closeDlg()};
+}
+
+/* ---------- Huy hiệu ---------- */
+const GL={
+ flag:'<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/>',
+ find:ICON.find,
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ crown:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11z"/>',
+ stamp:'<rect x="5" y="14" width="14" height="6" rx="1"/><path d="M12 14v-3a3 3 0 1 0-3-3"/>',
+ qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3M20 14v6h-3"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/>',
+ trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 14v4M8 20h8"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+const BADGES=[
+ {id:'q1',gl:'flag',c:'#ff9a9a',n:['Bước chân đầu tiên','First steps','첫걸음'],d:['Nhận mảnh bản đồ ở Cổng chính','Got the map piece at the Main Gate','정문에서 지도 조각 받기']},
+ {id:'q7',gl:'book',c:'#7cc8f5',n:['Mọt sách','Bookworm','책벌레'],d:['Giải câu đố ở Thư viện','Solved the Library riddle','도서관 수수께끼 풀기']},
+ {id:'q8',gl:'compass',c:'#86dc98',n:['Người dẫn đường','Guide','길잡이'],d:['Chỉ đúng đường ở Nhà sinh hoạt sinh viên','Found the right route at the Student Center','학생누리관에서 길 찾기 성공']},
+ {id:'q25',gl:'bolt',c:'#ffbf5e',n:['Vận động viên','Athlete','운동선수'],d:['Hoàn thành thử thách ở Nhà thể chất','Finished the Gymnasium challenge','체육관 도전 완료']},
+ {id:'q16',gl:'key',c:'#c9a6ff',n:['Thám tử mã số','Code detective','암호 탐정'],d:['Tìm ra mã bí mật ở ký túc xá','Found the secret code at the dorm','기숙사에서 비밀 코드 찾기']},
+ {id:'q17',gl:'find',c:'#ffd95e',n:['Thợ săn vật ẩn','Treasure hunter','보물 사냥꾼'],d:['Tìm đủ 3 vật ẩn','Found all 3 hidden items','숨은 물건 3개 찾기']},
+ {id:'q19',gl:'cap',c:'#7db5ff',n:['Sinh viên giỏi','Bright student','우등생'],d:['Trả lời đúng ở Đại giảng đường','Answered right at the Grand Auditorium','대강당 퀴즈 성공']},
+ {id:'q24',gl:'doc',c:'#f3cb5e',n:['Chuyên gia thủ tục','Paperwork pro','서류 달인'],d:['Qua thử thách ở Nhà Hành chính','Passed the Administration challenge','행정관 도전 통과']},
+ {id:'q9',gl:'crown',c:'#ffc531',n:['Nhà thám hiểm khuôn viên','Campus explorer','캠퍼스 탐험가'],d:['Vượt qua thử thách của Cú thông thái','Beat the wise owl’s challenge','현명한 부엉이의 도전 통과']},
+ {id:'s10',gl:'stamp',c:'#ffb3c7',n:['Sưu tập dấu mộc','Stamp collector','도장 수집가'],d:['Đóng 10 dấu mộc','Collect 10 stamps','도장 10개 모으기'],t:()=>S.visited.size>=10},
+ {id:'s27',gl:'trophy',c:'#ffd24d',n:['Hộ chiếu đầy đủ','Full passport','완성된 여권'],d:['Đóng đủ 27 dấu mộc','Collect all 27 stamps','도장 27개 모으기'],t:()=>S.visited.size>=27},
+ {id:'r3',gl:'qr',c:'#9be0d3',n:['Thợ săn mã QR','QR hunter','QR 사냥꾼'],d:['Quét 3 mã QR thật','Scan 3 real QR codes','실제 QR 3개 스캔'],t:()=>S.qr.size>=3},
+ {id:'c20',gl:'coin',c:'#ffe27a',n:['Nhà sưu tầm xu','Coin collector','동전 수집가'],d:['Nhặt 20 đồng xu','Pick up 20 coins','동전 20개 줍기'],t:()=>S.coins>=20},
+ {id:'l5',gl:'star',c:'#ffa8d9',n:['Ngôi sao trường','Campus star','캠퍼스 스타'],d:['Đạt cấp 5','Reach level 5','레벨 5 달성'],t:()=>lvl()>=5}
+];
+function medal(b,size,on){
+ return '<svg class="medal'+(on?'':' off')+'" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="M20 38L14 62l10-5 6 5 2-18z" fill="#e5533f"/><path d="M44 38l6 24-10-5-6 5-2-18z" fill="#c23f2e"/><circle cx="32" cy="28" r="24" fill="'+b.c+'" stroke="#5a3f35" stroke-width="2.5"/><circle cx="32" cy="28" r="18.5" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="1.5"/><g transform="translate(20 16)" fill="none" stroke="#3b2a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+GL[b.gl]+'</g></svg>';
+}
+function checkBadges(){
+ let any=false;
+ BADGES.forEach(b=>{if(b.t&&!S.badges.has(b.id)&&b.t()){S.badges.add(b.id);any=true;toast(T('bNew')+': '+b.n[LI()]);SFX.win()}});
+ if(any){save();renderJourney()}
+}
+
+/* ---------- Chuỗi thử thách của linh vật ---------- */
+/* Dữ liệu mẫu: nhà trường thay bằng thông tin thật (giờ mở cửa, mã in cạnh ký hiệu ở ký túc xá). */
+const INFO={sample:true,lib:{opts:['20:00','21:00','22:00','23:00'],a:1},dormCode:'STAR7'};
+const CHAIN=[1,7,8,25,16,17,19,24,9];
+const QTYPE={1:'piece',7:'riddle',8:'guide',25:'gym',16:'code',17:'hidden',19:'quiz',24:'quiz',9:'final'};
+function questState(id){
+ const i=CHAIN.indexOf(id);if(i<0)return 'none';
+ if(S.chain.has(id))return 'done';
+ return (i===0||S.chain.has(CHAIN[i-1]))?'open':'locked';
+}
+const nextOf=id=>CHAIN[CHAIN.indexOf(id)+1];
+const curNode=()=>moving()?w.to:w.from;
+function guideTo(id){
+ showRoute(pathIdx(curNode(),bi(id)),8000);ping(id);toast(T('qNext',bn(BY[id])));
+}
+function modalSay(b,text,btns,extra){
+ const r=resident(b.id);
+ const d=openDlg('<div class="npcrow"><div class="npcface">'+cSVG(r.kind)+'</div><div class="bubble"><b>'+esc(rname(r))+'</b><br>'+text+'</div></div>'+(extra||'')+
+  '<div class="row" style="justify-content:flex-end">'+btns.map((x,i)=>'<button class="btn'+(x.primary?'':' ghost')+' sm" data-b="'+i+'">'+x.t+'</button>').join('')+'</div>');
+ d.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>btns[+el.dataset.b].f());
+ SFX.voice(r.kind);return d;
+}
+function quizFlow(b,qs,o){
+ const r=resident(b.id);let qi=0,firstOK=0;
+ function show(){
+  const q=qs[qi];let tries=0;
+  const d=openDlg('<div class="npcrow"><div class="npcface">'+cSVG(r.kind)+'</div><div class="bubble"><b>'+esc(rname(r))+(qs.length>1?' · '+(qi+1)+'/'+qs.length:'')+'</b><br>'+q.text+'</div></div>'+
+   '<div class="opts">'+q.opts.map((x,i)=>'<button class="opt" data-i="'+i+'">'+esc(x.label)+'</button>').join('')+'</div><p class="fb" id="fb" aria-live="polite"></p>'+(o.note&&qi===0?'<p class="hint">'+esc(o.note)+'</p>':'')+
+   '<div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="qx">'+T('later')+'</button></div>');
+  SFX.voice(r.kind);
+  if(q.path)showRoute(q.path,0,'hov');
+  $('#qx').onclick=()=>{$('#gRoute').innerHTML='';closeDlg()};
+  d.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+   const x=q.opts[+btn.dataset.i];
+   if(x.ok){
+    d.querySelectorAll('.opt').forEach(z=>z.disabled=true);btn.classList.add('good');SFX.good();
+    if(tries===0)firstOK++;
+    $('#fb').innerHTML=T('right')+q.explain;
+    if(q.path)showRoute(q.path,0);
+    const last=qi===qs.length-1;
+    $('#qx').outerHTML='<button class="btn" id="qn">'+(last?T('cont'):T('nextQ'))+'</button>';
+    $('#qn').focus();
+    $('#qn').onclick=()=>{$('#gRoute').innerHTML='';if(!last){qi++;show()}else end()};
+   }else{tries++;btn.classList.add('bad');btn.disabled=true;$('#fb').textContent=T('again');SFX.bad()}
+  });
+ }
+ function end(){
+  if(o.pass&&firstOK<o.pass){
+   modalSay(b,T('finFail'),[{t:T('retry'),primary:1,f:()=>{qs=o.regen();qi=0;firstOK=0;show()}},{t:T('close'),f:closeDlg}]);return;
+  }
+  const rew=qs.length===1?(firstOK?o.reward:Math.round(o.reward*.6)):o.reward;
+  o.onDone(rew,firstOK);
+ }
+ show();
+}
+function pathQuestion(b,d){
+ const p=pathIdx(bi(b.id),bi(d.id)),mid=p.slice(1,-1).filter(i=>N[i].b).map(i=>N[i].b.id);
+ if(!mid.length)return null;
+ const c=pick(mid);
+ const pool=B.filter(x=>x.id!==b.id&&x.id!==d.id&&!mid.includes(x.id)).map(x=>x.id);
+ return {text:T('qPath',bn(b),bn(d)),opts:opts4(c,[c].concat(sample(pool,6)),id=>T('qNumO',id)+' · '+bn(BY[id])),path:p,
+  explain:T('qPathE',p.filter(i=>N[i].b).map(i=>N[i].b.id).join(' → '),M(D[p[0]][p[p.length-1]]))};
+}
+function startQuest(id){
+ const b=BY[id],st=questState(id);
+ if(st==='none'){npcSay(b);return}
+ if(st==='locked'){
+  const prev=BY[CHAIN[CHAIN.indexOf(id)-1]];
+  modalSay(b,T('locked',bn(prev)),[{t:T('routeBtn'),primary:1,f:()=>{closeDlg();guideTo(prev.id)}},{t:T('close'),f:closeDlg}]);return;
+ }
+ if(st==='done'){
+  const nx=nextOf(id);
+  modalSay(b,T('doneQ')+(nx?' '+T('qNext',bn(BY[nx])):''),nx?[{t:T('routeBtn'),primary:1,f:()=>{closeDlg();guideTo(nx)}},{t:T('close'),f:closeDlg}]:[{t:T('close'),f:closeDlg}]);return;
+ }
+ const ty=QTYPE[id];
+ if(ty==='piece'){modalSay(b,T('gateStory',bn(BY[nextOf(id)])),[{t:T('claim'),primary:1,f:()=>finishQuest(id,{reward:15})}],'<div class="pieceart">'+pieceSVG('#ff8a8a')+'</div>');return}
+ if(ty==='riddle'){
+  quizFlow(b,[{text:T('libQ'),opts:INFO.lib.opts.map((o,i)=>({label:o,ok:i===INFO.lib.a})),explain:T('libE',INFO.lib.opts[INFO.lib.a])}],{reward:25,note:INFO.sample?T('sampleNote'):'',onDone:rw=>finishQuest(id,{reward:rw})});return;
+ }
+ if(ty==='guide'){
+  const q=pathQuestion(b,BY[nextOf(id)])||makeQuestion(b);
+  quizFlow(b,[q],{reward:25,onDone:rw=>finishQuest(id,{reward:rw})});return;
+ }
+ if(ty==='quiz'){quizFlow(b,[makeQuestion(b)],{reward:20,onDone:rw=>finishQuest(id,{reward:rw})});return}
+ if(ty==='final'){
+  const gen=()=>sample(B.filter(x=>x.id!==id),3).map(x=>makeQuestion(x));
+  quizFlow(b,gen(),{reward:40,pass:2,regen:gen,note:T('finP',3),onDone:rw=>finishQuest(id,{reward:rw})});return;
+ }
+ if(ty==='gym'){qGym(b);return}
+ if(ty==='code'){qCode(b);return}
+ if(ty==='hidden'){qHidden(b);return}
+}
+function pieceSVG(c){return '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M8 14h16a6 6 0 1 1 12 0h20v16a6 6 0 1 0 0 12v14H36a6 6 0 1 0-12 0H8z" fill="'+c+'" stroke="#5a3f35" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40l8-10 6 7 6-8 8 11" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function qGym(b){
+ modalSay(b,T('gymP'),[
+  {t:T('photoB'),primary:1,f:()=>qPhoto(b)},
+  {t:T('gameB'),f:()=>sportGame(note=>finishQuest(b.id,{reward:25,note}))},
+  {t:T('later'),f:closeDlg}
+ ]);
+}
+function qPhoto(b){
+ const d=openDlg('<h2>'+T('photoB')+'</h2><div class="polaroid" id="pol"><div class="pimg" id="pimg"><span>'+T('photoPick')+'</span></div><div class="pcap">'+esc(bn(b))+' · '+new Date().toLocaleDateString(S.lang==='vi'?'vi-VN':S.lang==='ko'?'ko-KR':'en-GB')+'</div></div>'+
+  '<label class="btn ghost" for="ph" id="phl" style="text-align:center">'+T('photoPick')+'</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh">'+
+  '<p class="fb" id="fb"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="px">'+T('later')+'</button><button class="btn" id="pd" disabled>'+T('cont')+'</button></div>');
+ let url=null;
+ $('#px').onclick=()=>{if(url)URL.revokeObjectURL(url);closeDlg()};
+ $('#ph').onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+  $('#pimg').innerHTML='<img alt="" src="'+url+'">';
+  const r=resident(b.id);$('#pol').insertAdjacentHTML('beforeend','<div class="stick">'+cSVG(r.kind)+'</div>');
+  $('#fb').textContent=T('photoOk');$('#pd').disabled=false;SFX.stamp();
+ };
+ $('#pd').onclick=()=>{finishQuest(b.id,{reward:25,note:T('photoOk')})};
+}
+function qCode(b){
+ const d=openDlg('<div class="npcrow"><div class="npcface">'+cSVG(resident(b.id).kind)+'</div><div class="bubble"><b>'+T('codeT')+'</b><br>'+T('codeP')+'</div></div>'+
+  '<div class="row" style="flex-wrap:nowrap"><input class="search" id="cd" placeholder="'+esc(T('codePh'))+'" autocomplete="off" autocapitalize="characters" maxlength="12" aria-label="'+esc(T('codePh'))+'"><button class="btn" id="cs">'+T('submit')+'</button></div>'+
+  '<p class="fb" id="fb" aria-live="polite"></p>'+(INFO.sample?'<p class="hint">'+T('sampleNote')+'</p>':'')+
+  '<div class="row"><button class="btn ghost sm" id="ch">'+T('hintB2')+'</button><button class="btn ghost sm" id="cr">'+T('remoteB')+'</button></div>');
+ const go=()=>{
+  if($('#cd').value.trim().toUpperCase()===INFO.dormCode){SFX.good();finishQuest(b.id,{reward:30})}
+  else{$('#fb').textContent=T('codeBad');SFX.bad()}
+ };
+ $('#cs').onclick=go;$('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ $('#ch').onclick=()=>{$('#fb').textContent=T('codeHint')};
+ $('#cr').onclick=()=>quizFlow(b,[makeQuestion(b)],{reward:12,onDone:rw=>finishQuest(b.id,{reward:Math.min(rw,12)})});
+}
+const HID=['acorn','key','sock','star','shell'];
+const HIDN={acorn:['Quả sồi','Acorn','도토리'],key:['Chìa khóa','Key','열쇠'],sock:['Chiếc tất','Sock','양말'],star:['Ngôi sao','Star','별'],shell:['Vỏ sò','Shell','조개껍데기']};
+function itemSVG(t){
+ const s='stroke="#5a3f35" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"';
+ if(t==='acorn')return '<ellipse cx="0" cy="2" rx="5" ry="6" fill="#c98b4f" '+s+'/><path d="M-6 -2a6 4 0 0 1 12 0z" fill="#7a5233" '+s+'/><path d="M0 -6v-3" '+s+'/>';
+ if(t==='key')return '<circle cx="-4" cy="0" r="3.5" fill="none" stroke="#c9961a" stroke-width="2"/><path d="M-0.5 0H8M5 0v3M7.500 0v2.500" stroke="#c9961a" stroke-width="2" stroke-linecap="round"/>';
+ if(t==='sock')return '<path d="M-3 -7h6v8l5 3a3 3 0 0 1-2 5h-6a3 3 0 0 1-3-3z" fill="#ff8fb5" '+s+'/><path d="M-3 -3h6" stroke="#fff" stroke-width="1.6"/>';
+ if(t==='star')return '<path d="M0 -7l2 4.500 5 .6-3.700 3.300 1 5L0 4l-4.300 2.400 1-5L-7 -1.900l5-.6z" fill="#ffd24d" '+s+'/>';
+ return '<path d="M-7 3a7 7 0 0 1 14 0z" fill="#ffd6c2" '+s+'/><path d="M0 3V-3M-3.500 3L-4 -1M3.500 3L4 -1" '+s+'/>';
+}
+function qHidden(b){
+ const spots=[[44,126],[96,100],[148,140],[206,112],[252,134],[274,92],[22,94],[176,88]];
+ const items=sample(HID,3),where=sample([0,1,2,3,4,5,6,7],3);
+ let found=0;const tried=new Set();
+ const bush=(x,y,i)=>'<g class="spot" data-i="'+i+'" transform="translate('+x+','+y+')" tabindex="0" role="button" aria-label="'+T('hidSpot')+'"><ellipse cx="0" cy="13" rx="19" ry="4" fill="rgba(0,0,0,.14)"/><ellipse cx="-9" cy="4" rx="12" ry="10" fill="#5fb86a" stroke="#3f8f4c" stroke-width="1.6"/><ellipse cx="9" cy="5" rx="12" ry="9" fill="#6cc576" stroke="#3f8f4c" stroke-width="1.6"/><ellipse cx="0" cy="-3" rx="11" ry="9" fill="#7ad384" stroke="#3f8f4c" stroke-width="1.6"/><circle r="17" cy="3" fill="transparent"/></g>';
+ const d=openDlg('<h2>'+T('hidT')+'</h2><p>'+T('hidP',3)+'</p><div class="chips" id="hc">'+items.map(t=>'<span class="chip" data-t="'+t+'"><em><svg viewBox="-9 -10 18 20" width="14" height="14">'+itemSVG(t)+'</svg></em>'+HIDN[t][LI()]+'</span>').join('')+'</div>'+
+  '<svg class="scene" viewBox="0 0 300 170" role="group" aria-label="'+T('hidT')+'"><rect width="300" height="170" fill="#bfe6ff"/><circle cx="262" cy="26" r="14" fill="#fff3a8"/><rect y="96" width="300" height="74" fill="#a9dd86"/>'+
+  '<rect x="30" y="38" width="88" height="62" rx="6" fill="#ffdfe0" stroke="#5a3f35" stroke-width="2"/><rect x="30" y="38" width="88" height="14" rx="6" fill="#d9605f" stroke="#5a3f35" stroke-width="2"/><g fill="#fff" stroke="#5a3f35" stroke-width="1.4"><rect x="42" y="62" width="14" height="14" rx="2"/><rect x="66" y="62" width="14" height="14" rx="2"/><rect x="90" y="62" width="14" height="14" rx="2"/></g>'+
+  '<rect x="170" y="52" width="80" height="48" rx="6" fill="#dff1ff" stroke="#5a3f35" stroke-width="2"/><rect x="170" y="52" width="80" height="12" rx="6" fill="#4f9fd8" stroke="#5a3f35" stroke-width="2"/><g fill="#fff" stroke="#5a3f35" stroke-width="1.4"><rect x="182" y="72" width="12" height="12" rx="2"/><rect x="208" y="72" width="12" height="12" rx="2"/></g>'+
+  '<rect x="286" y="70" width="6" height="40" fill="#8a5a3a"/><circle cx="289" cy="62" r="20" fill="#6fc06b" stroke="#3f8f4c" stroke-width="2"/>'+
+  spots.map((p,i)=>bush(p[0],p[1],i)).join('')+'<g id="fnd"></g></svg><p class="fb" id="fb" aria-live="polite">'+T('hidCount',0,3)+'</p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="hx">'+T('later')+'</button></div>');
+ $('#hx').onclick=closeDlg;
+ const tap=el=>{
+  const i=+el.dataset.i;if(tried.has(i))return;tried.add(i);
+  const k=where.indexOf(i);
+  if(k>=0){
+   found++;S.items.add(items[k]);
+   $('#fnd').insertAdjacentHTML('beforeend','<g transform="translate('+spots[i][0]+','+(spots[i][1]-12)+') scale(1.5)" class="found">'+itemSVG(items[k])+'</g>');
+   const chip=d.querySelector('.chip[data-t="'+items[k]+'"]');if(chip)chip.classList.add('ok');
+   SFX.coin();
+   $('#fb').textContent=T('hidCount',found,3);
+   if(found===3)setTimeout(()=>finishQuest(b.id,{reward:30}),900);
+  }else{el.classList.add('shake');SFX.tap();$('#fb').textContent=T('hidNone')+' '+T('hidCount',found,3);setTimeout(()=>el.classList.remove('shake'),400)}
+ };
+ d.querySelectorAll('.spot').forEach(el=>{el.addEventListener('click',()=>tap(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(el)}})});
+}
+function finishQuest(id,o){
+ o=o||{};const b=BY[id];
+ const first=!S.chain.has(id);
+ S.chain.add(id);
+ const bd=BADGES.find(x=>x.id==='q'+id);
+ if(bd)S.badges.add(bd.id);
+ const rew=first?(o.reward||20):Math.ceil((o.reward||20)/3);
+ const up=gain(rew);
+ const won=S.chain.size===CHAIN.length;
+ const nx=nextOf(id);
+ save();renderAll();burst();SFX.win();
+ let body='<h2>'+T('done')+'</h2><p><b>'+esc(bn(b))+'</b></p>';
+ if(bd)body+='<div class="medalbox">'+medal(bd,96,true)+'<div><b>'+T('bNew')+'</b><br><span class="bname">'+esc(bd.n[LI()])+'</span><br><span class="hint">'+esc(bd.d[LI()])+'</span></div></div>';
+ body+='<div class="pcs">'+CHAIN.map(c=>'<span class="pc'+(S.chain.has(c)?' on':'')+'"></span>').join('')+'</div><p class="hint">'+T('piece',S.chain.size,CHAIN.length)+'</p>';
+ if(o.note)body+='<p>'+esc(o.note)+'</p>';
+ body+='<p style="font-family:var(--display);font-size:28px;font-weight:800;color:var(--teal)">'+T('ptsEarn',rew)+'</p>';
+ if(up)body+='<p><b>'+T('lvDlg',lvl())+'</b></p>';
+ if(nx)body+='<p>'+T('qNext',esc(bn(BY[nx])))+' · '+M(D[bi(id)][bi(nx)])+' m</p>';
+ else body+='<p><b>'+T('jDone')+'</b></p>';
+ body+='<div class="row" style="justify-content:flex-end">'+(nx?'<button class="btn ghost" id="fg">'+T('routeBtn')+'</button>':'')+'<button class="btn" id="okc">'+T('cont')+'</button></div>';
+ openDlg(body);$('#okc').onclick=closeDlg;
+ if(nx)$('#fg').onclick=()=>{closeDlg();guideTo(nx)};
+ checkBadges();
+}
+function stIcon(st){
+ const p={done:'<path d="M5 12l5 5 9-10"/>',open:'<path d="M12 5v9M12 18v.1"/>',locked:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'}[st];
+ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+function renderJourney(){
+ const pct=Math.round(S.chain.size/CHAIN.length*100);
+ let h='<p class="hint">'+T('jH')+'</p><div class="meter" aria-hidden="true"><i style="width:'+pct+'%;background:var(--teal)"></i></div><div class="hint"><b>'+T('piece',S.chain.size,CHAIN.length)+'</b></div><div class="steps">';
+ CHAIN.forEach((id,i)=>{
+  const st=questState(id),b=BY[id],r=resident(id);
+  h+='<div class="step '+st+'"><div class="stic">'+cSVG(r.kind)+'<span class="stbadge">'+stIcon(st)+'</span></div><div class="stt"><b>'+esc(bn(b))+'</b><span>'+esc(rname(r))+' · '+T('stepN',i+1)+'</span></div>'+
+   (st==='open'?'<button class="btn sm" data-g="'+id+'">'+T('routeBtn')+'</button>':'')+'</div>';
+ });
+ h+='</div><h4 class="sec">'+T('bdg')+' · '+S.badges.size+'/'+BADGES.length+'</h4><div class="bgrid">'+BADGES.map(b=>{const on=S.badges.has(b.id);return '<div class="bitem'+(on?' on':'')+'" title="'+esc(b.d[LI()])+'">'+medal(b,52,on)+'<span>'+esc(b.n[LI()])+'</span></div>'}).join('')+'</div>';
+ if(S.items.size)h+='<h4 class="sec">'+T('inv')+'</h4><div class="chips">'+[...S.items].map(t=>'<span class="chip"><em><svg viewBox="-9 -10 18 20" width="14" height="14">'+itemSVG(t)+'</svg></em>'+HIDN[t][LI()]+'</span>').join('')+'</div>';
+ $('#p5').innerHTML=h;
+ $('#p5').querySelectorAll('[data-g]').forEach(bt=>bt.onclick=()=>guideTo(+bt.dataset.g));
+}
+
+/* ---------- Bảng xếp hạng chung (db, không cần đăng nhập thêm) ---------- */
+async function initBoard(){
+ try{
+  const c=window.claude;
+  if(!c||!c.use){boardState='off';renderBoard();return}
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+  if(!d||!u){boardState='off';renderBoard();return}
+  const id=await u.id();
+  if(!id){boardState='off';renderBoard();return}
+  DBN=d;PID=id;boardState='on';
+  d.collection('board').orderBy('score','desc').limit(20).onSnapshot(s=>{boardRows=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderBoard()},()=>{boardState='off';renderBoard()});
+  pushScore(true);
+ }catch(e){boardState='off';renderBoard()}
+}
+function pushScore(now){
+ if(!DBN||!PID||!S.saved)return;
+ clearTimeout(pushT);
+ pushT=setTimeout(()=>{
+  const rec={name:(S.name||'').slice(0,16),animal:S.animal,score:S.earned,stamps:S.visited.size,badges:S.badges.size};
+  const sig=JSON.stringify(rec);if(sig===lastSig)return;lastSig=sig;
+  try{DBN.collection('board').doc(PID).set(Object.assign({},rec,{t:Date.now()})).catch(()=>{})}catch(e){}
+ },now?300:2500);
+}
+function renderBoard(){
+ const me='<div class="lbrow me"><span class="rk">–</span><div class="lbf">'+cSVG(S.animal,myOpts())+'</div><div class="lbn"><b>'+esc(S.name||T('lbAnon'))+' ('+T('lbYou')+')</b><span>'+T('lbStat',S.visited.size,S.badges.size)+'</span></div><b class="lbs">'+S.earned+'</b></div>';
+ let h='<p class="hint">'+T('lbH')+'</p>';
+ if(boardState==='on'){
+  if(!boardRows)h+='<p class="hint">'+T('lbLoad')+'</p>';
+  else if(!boardRows.length)h+='<p class="hint">'+T('lbEmpty')+'</p>';
+  else h+=boardRows.map((r,i)=>{
+   const k=KINDS.includes(r.animal)?r.animal:'cat',mine=r.id===PID;
+   return '<div class="lbrow'+(mine?' me':'')+'"><span class="rk">'+(i+1)+'</span><div class="lbf">'+cSVG(k)+'</div><div class="lbn"><b>'+esc(String(r.name||T('lbAnon')).slice(0,16))+(mine?' ('+T('lbYou')+')':'')+'</b><span>'+T('lbStat',r.stamps|0,r.badges|0)+'</span></div><b class="lbs">'+(r.score|0)+'</b></div>';
+  }).join('');
+ }else{
+  h+='<p class="hint">'+(boardState==='init'?T('lbLoad'):T('lbOff'))+'</p>'+me;
+ }
+ $('#p6').innerHTML=h;
+}
+
+/* ---------- Màn hình chính ---------- */
+let startShown=true,stSel=S.animal;
+function buildStart(){
+ const bg=$('#map').cloneNode(true);
+ ['#me','#tip','#pet','#gRings','#gRoute'].forEach(s=>{const e=bg.querySelector(s);if(e)e.remove()});
+ bg.removeAttribute('id');bg.removeAttribute('role');bg.setAttribute('aria-hidden','true');bg.setAttribute('preserveAspectRatio','xMidYMid slice');
+ bg.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ bg.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));
+ bg.querySelectorAll('[data-node]').forEach(e=>e.removeAttribute('data-node'));
+ $('#stBg').appendChild(bg);
+}
+function renderStartMascots(){
+ $('#stMas').innerHTML=KINDS.map((k,i)=>'<button class="mas'+(k===stSel?' on':'')+'" data-k="'+k+'" role="radio" aria-checked="'+(k===stSel)+'" style="animation-delay:-'+(i*.23).toFixed(2)+'s">'+cSVG(k,{d:i})+'<span>'+KN(k)+'</span></button>').join('');
+ $('#stMas').querySelectorAll('.mas').forEach(b=>b.onclick=()=>{stSel=b.dataset.k;SFX.voice(stSel);renderStartMascots()});
+}
+function hideStart(){startShown=false;$('#start').hidden=true}
+function startGame(){
+ S.animal=stSel;S.name=$('#stName').value.trim().slice(0,16);S.saved=true;
+ save();hideStart();setAvatar();applyLang();SFX.voice(S.animal);pushScore(true);
+ checkHash();
+}
+
+/* ---------- Khởi động ---------- */
+buildMap();buildStart();setAvatar();initSlots();
+for(let i=0;i<6;i++)spawnCoin();
+draw();renderLegend();applyLang();
+npcSay(BY[1],T('greet'),true);
+const svg=$('#map');
+svg.addEventListener('click',e=>{
+ const t=e.target.closest('[data-node]');if(!t)return;
+ showRoute([],0);routeTo(NI[t.dataset.node]);
+});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.node){e.preventDefault();routeTo(NI[e.target.dataset.node])}});
+svg.addEventListener('pointerover',e=>{
+ if(e.pointerType!=='mouse')return;
+ const t=e.target.closest('[data-node]');if(!t)return;
+ const idx=NI[t.dataset.node],from=moving()?w.to:w.from;
+ const p=pathIdx(from,idx);
+ if(p.length>1)showRoute(p,0,'hov');
+ showTip(idx,D[from][idx]+(moving()?hyp(N[w.from],N[w.to])*(1-w.t):0));
+});
+svg.addEventListener('pointerout',e=>{if(e.target.closest('[data-node]')){hideTip();$('#gRoute').innerHTML=''}});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);$('#'+x.getAttribute('aria-controls')).hidden=!on});
+});
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;save();applyLang()});
+$('#bSfx').onclick=()=>{S.sfx=!S.sfx;save();setTools();SFX.tap()};
+$('#bMus').onclick=()=>{S.music=!S.music;save();setTools();musicSync()};
+$('#q').addEventListener('input',renderLegend);
+$('#meface').onclick=()=>welcome(false);
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'&&!$('#dlg').querySelector('#run,.opt,#go,#okc'))closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden&&!$('#dlg').querySelector('#run'))closeDlg()});
+window.addEventListener('hashchange',checkHash);
+requestAnimationFrame(tick);
+$('#stName').value=S.name;
+$('#stGo').onclick=startGame;
+$('#stName').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
+const qrNow=/^#qr-(\d+)-([a-z0-9]+)$/.exec(location.hash);
+if(S.saved&&qrNow&&BY[+qrNow[1]]&&codeFor(+qrNow[1])===qrNow[2]){hideStart();checkHash()}
+initBoard();
+})();
+</script>
+
+</body>
+</html>
